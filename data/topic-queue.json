@@ -621,6 +621,28 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "electric-blanket",
+      "keyword": "電熱毯 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "比較電熱毯的鋪蓋用途、尺寸、控制器、額定功率及使用安全，先確認是否適合自己的寢具。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/fp?ctNode=8745&mp=1&xItem=111672",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/fp?ctNode=8156&mp=3&xItem=112466",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
