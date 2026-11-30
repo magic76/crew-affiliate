@@ -713,6 +713,28 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "foot-spa",
+      "keyword": "足浴機 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "比較足浴機的有效水量、內桶尺寸、加熱與保溫方式、按摩設計及使用清潔成本，先核對用電與安全標示。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/SafetyGIP/wSite/ct?ctNode=3596&mp=94&xItem=88404",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://tainan.bsmi.gov.tw/bsmiGIP/wSite/fp?ctNode=9685&mp=1&xItem=92054",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
