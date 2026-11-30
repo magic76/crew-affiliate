@@ -123,7 +123,7 @@ export async function catalogPage(request,env,next,guides,products){
   if(url.pathname!==canonicalPath(key)){url.pathname=canonicalPath(key);return Response.redirect(url.href,301);}
   const current=await readCatalog(env);
   if(!current&&!eligible&&!['guides/index.html','search/index.html','compare/index.html'].includes(key))return next();
-  const html=render(guides,products,base,current,url.searchParams,{production:true,metricsEnabled:env.METRICS_ENABLED==='1'&&!!env.METRICS_DB})[key];
+  const html=render(guides,products,base,current,url.searchParams,{production:true,metricsEnabled:env.METRICS_ENABLED==='1'&&!!env.METRICS_DB,ga4Id:env.GA4_MEASUREMENT_ID,coupangSubId:env.COUPANG_REPORT_SUB_ID||undefined,coupangGuideLinks:env.COUPANG_GUIDE_LINKS_JSON})[key];
   if(!html)return new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex','Cache-Control':'no-store'}});
   return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':eligible?'index, follow':'noindex, follow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
 }
