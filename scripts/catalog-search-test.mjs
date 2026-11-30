@@ -77,3 +77,17 @@ assert(!benefitPages['compare/index.html'].includes('class="product-benefits"'))
 const unknownOnly=render(guides,[],'',benefitSnapshot,new URLSearchParams('q=未辨識商品'))['search/index.html'];
 assert(!unknownOnly.includes('class="product-benefits"'));
 console.log('Product benefits tests passed');
+
+
+// Winter foot bath: only product-name matches, no baths salts or accessories.
+const footBathProducts={...snapshot,expanded:[
+ product(151,'Kinyo 自動按摩恆溫足浴機 IFM6003',1266),
+ product(152,'可摺疊電動足浴盆 恆溫加熱',2860),
+ product(153,'足浴機泡腳專用浴鹽',199),
+ product(154,'按摩泡腳桶替換零件',299)
+]};
+assert.deepEqual(guideOffers(validateCatalog(footBathProducts),'foot-bath').map(p=>p.productId),['151','152']);
+const footBathPage=render(guides,[],'https://hicrewapps.com',footBathProducts)['guides/foot-bath/index.html'];
+assert(footBathPage.includes('Kinyo 自動按摩恆溫足浴機'));
+assert(footBathPage.includes('相關商品')&&footBathPage.includes('參考資料與編輯說明'));
+assert(render(guides,[],'https://hicrewapps.com',footBathProducts)['sitemap.xml'].includes('/guides/foot-bath/'));
