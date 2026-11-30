@@ -599,6 +599,28 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-27"
+    },
+    {
+      "id": "electric-heater",
+      "keyword": "電暖器 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依局部取暖、房間坪數、額定功率及安全保護比較三種電暖器，買前先核對用電與商品檢驗標識。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8745&mp=4&xItem=124760",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=2595&mp=58&xItem=98662",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
