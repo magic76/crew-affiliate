@@ -1,6 +1,6 @@
 import {catalogCounts} from './catalog-search.mjs';
 import {indexable,canonicalPath} from './seo.mjs';
-import {validateCatalog} from './catalog-model.mjs';
+import {validateCatalog,CATALOG_MAX_AGE_MS} from './catalog-model.mjs';
 import {render} from './render.mjs';
 export const KEY='catalog-v1';
 export const HOST='hicrewapps.com';
@@ -89,7 +89,7 @@ export async function catalogApi(request,env,{verify=checkIdentity}={}){
   try{
     const old=await readCatalog(env);
     if(old&&Date.parse(old.fetchedAt)>=Date.parse(snapshot.fetchedAt))return json({ok:true,unchanged:true});
-    const ttl=Math.floor((Date.parse(snapshot.fetchedAt)+3600000-Date.now())/1000);
+    const ttl=Math.floor((Date.parse(snapshot.fetchedAt)+CATALOG_MAX_AGE_MS-Date.now())/1000);
     if(ttl<60)return json({error:'expired'},400);
     await env.CATALOG_KV.put(KEY,JSON.stringify(snapshot),{expirationTtl:ttl});
     return json({ok:true,deals:snapshot.deals.length,categories:snapshot.categories.length});
