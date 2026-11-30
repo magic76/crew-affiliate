@@ -1,3 +1,4 @@
+import {guideSlug} from './attribution.mjs';
 // Taiwan Partners Document: four ordinary (non-ads) daily reports.
 export const REPORT_TYPES=Object.freeze(['clicks','orders','cancels','commission']);
 const pathBase='/v2/providers/affiliate_open_api/apis/openapi/v1/reports/';
@@ -47,7 +48,7 @@ function rowValues(kind,row,start,end){
 }
 export async function collectCoupangReports({start,end,subId='',request,delay=ms=>new Promise(r=>setTimeout(r,ms))}){
  reportQuery(start,end,0,subId);
- const reports={};
+ const reports={};const byGuide=new Map();
  for(const kind of REPORT_TYPES){
   const daily=new Map();
   let complete=false;
@@ -58,6 +59,9 @@ export async function collectCoupangReports({start,end,subId='',request,delay=ms
     const values=rowValues(kind,row,start,end),d=iso(row.date),bucket=daily.get(d)??Object.fromEntries(metrics[kind].map(k=>[k,0]));
     for(const k of metrics[kind]){bucket[k]+=values[k];check(number(bucket[k]),'Aggregate overflow');}
     daily.set(d,bucket);
+    const slug=subId&&row.subId===subId&&['orders','cancels'].includes(kind)?guideSlug(row.subParam):null;
+    if(slug){const g=byGuide.get(slug)??{slug,orderedQuantity:0,cancelledQuantity:0,orderGmv:0,cancelGmv:0,orderCommission:0,cancelCommission:0};const prefix=kind==='orders'?'order':'cancel';g[kind==='orders'?'orderedQuantity':'cancelledQuantity']+=values.quantity;g[prefix+'Gmv']+=values.gmv;g[prefix+'Commission']+=values.commission;byGuide.set(slug,g);}
+
    }
    if(rows.length<1000){complete=true;break;}
    await delay(250);
@@ -65,7 +69,7 @@ export async function collectCoupangReports({start,end,subId='',request,delay=ms
   check(complete,'Report pagination exceeded safety limit; do not publish partial data');
   reports[kind]=[...daily.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([date,values])=>({date,...values}));
  }
- return {version:1,source:'coupang-partners-v1',scope:subId?'configured-subId':'account-wide',period:{start:iso(start),end:iso(end)},reports};
+ return {version:1,source:'coupang-partners-v1',scope:subId?'configured-subId':'account-wide',period:{start:iso(start),end:iso(end)},reports,...(subId?{subId,guideAttribution:[...byGuide.values()]}:{})};
 }
 export function validateCoupangReport(value){
  check(value?.version===1&&value.source==='coupang-partners-v1'&&['configured-subId','account-wide'].includes(value.scope),'Invalid report envelope');
@@ -81,5 +85,7 @@ export function validateCoupangReport(value){
    return {date:row.date,...rowValues(kind,{...row,date:row.date.replaceAll('-','')},start,end)};
   });
  }
- return {version:1,source:value.source,scope:value.scope,period:{start:iso(start),end:iso(end)},reports};
+ const extra={};if(value.subId!==undefined){check(value.scope==='configured-subId'&&typeof value.subId==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(value.subId),'Invalid report channel');extra.subId=value.subId;}
+ if(value.guideAttribution!==undefined){check(!!extra.subId&&Array.isArray(value.guideAttribution)&&value.guideAttribution.length<=100,'Invalid guide attribution');const seen=new Set();extra.guideAttribution=value.guideAttribution.map(g=>{check(typeof g.slug==='string'&&/^[a-z0-9-]{1,80}$/.test(g.slug)&&!seen.has(g.slug),'Invalid guide slug');seen.add(g.slug);const out={slug:g.slug};for(const k of ['orderedQuantity','cancelledQuantity','orderGmv','cancelGmv','orderCommission','cancelCommission']){check(number(g[k])&&(k.startsWith('cancel')?g[k]<=0:g[k]>=0),'Invalid guide aggregate');if(k.endsWith('Quantity'))check(Number.isSafeInteger(g[k]),'Invalid quantity');out[k]=g[k];}return out;});}
+ return {version:1,source:value.source,scope:value.scope,period:{start:iso(start),end:iso(end)},reports,...extra};
 }
