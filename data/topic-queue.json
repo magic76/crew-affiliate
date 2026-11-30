@@ -643,6 +643,24 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "humidifier",
+      "keyword": "加濕器 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "先量室內濕度，再比較超音波與蒸發式加濕器的加濕量、水箱、適用面積及每日清潔成本。",
+      "evidence": [
+        {
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/use-and-care-home-humidifiers",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
