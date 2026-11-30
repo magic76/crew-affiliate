@@ -87,7 +87,7 @@ const footBathProducts={...snapshot,expanded:[
  product(154,'按摩泡腳桶替換零件',299)
 ]};
 assert.deepEqual(guideOffers(validateCatalog(footBathProducts),'foot-bath').map(p=>p.productId),['151','152']);
-const footBathPage=render(guides,[],'https://hicrewapps.com',footBathProducts)['guides/foot-bath/index.html'];
+const footBathPage=render(guides,[],'',footBathProducts)['guides/foot-bath/index.html'];
 assert(footBathPage.includes('Kinyo 自動按摩恆溫足浴機'));
 assert(footBathPage.includes('相關商品')&&footBathPage.includes('參考資料與編輯說明'));
-assert(render(guides,[],'https://hicrewapps.com',footBathProducts)['sitemap.xml'].includes('/guides/foot-bath/'));
+assert(render(guides,[],'https://hicrewapps.com')['sitemap.xml'].includes('/guides/foot-bath/'));
