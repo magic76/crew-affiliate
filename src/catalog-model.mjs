@@ -67,10 +67,11 @@ function unique(rows,normalize,key,max){
 }
 export function products(rows,max=30){return unique(rows,normalizeProduct,'productId',max);}
 export function categories(rows){return unique(rows,normalizeCategory,'categoryId',10);}
+export const CATALOG_MAX_AGE_MS=120*60*1000;
 export function validateCatalog(snapshot,now=new Date()){
   const fetched=Date.parse(snapshot?.fetchedAt);
   // Conservative preview freshness guard, not a statement of platform-approved retention.
-  if(snapshot?.version!==1||!Number.isFinite(fetched)||fetched>now.getTime()+60000||now.getTime()-fetched>3600000)throw new Error('Catalog missing, expired, or invalid');
+  if(snapshot?.version!==1||!Number.isFinite(fetched)||fetched>now.getTime()+60000||now.getTime()-fetched>=CATALOG_MAX_AGE_MS)throw new Error('Catalog missing, expired, or invalid');
   if(!Array.isArray(snapshot.deals)||!Array.isArray(snapshot.categories)||!snapshot.guides||typeof snapshot.guides!=='object')throw new Error('Invalid catalog shape');
   const deals=products(snapshot.deals);
   const cats=categories(snapshot.categories).map(c=>{
