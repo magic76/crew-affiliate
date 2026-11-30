@@ -713,6 +713,28 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "foot-bath",
+      "keyword": "足浴機 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "從水量與桶深、加熱恆溫、滾輪與氣泡按摩、電費和用水安全比較電動足浴機，並核對商品檢驗標識。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/fp?ctNode=9685&mp=7&xItem=92054",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8321&mp=1&xItem=88404",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
