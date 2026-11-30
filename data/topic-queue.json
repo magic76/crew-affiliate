@@ -687,6 +687,32 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "thermal-underwear",
+      "keyword": "發熱衣 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "比較吸濕發熱纖維、羊毛混紡及刷毛保暖內衣，依通勤、運動及室內外溫差選擇厚度與版型。",
+      "evidence": [
+        {
+          "url": "https://www.uniqlo.com/tw/zh/contents/feature/masterpiece/product/heattech-inner/",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.uniqlo.com/tw/zh/special-feature/sustainability/repair-your-lifewear/product-care-label",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.uniqlo.com/tw/zh-tw/lifewear-magazine-thrid/base-layer/",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
