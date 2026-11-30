@@ -10,7 +10,7 @@ on:
       - 'src/live-catalog.mjs'
       - 'functions/**'
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
