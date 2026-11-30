@@ -661,6 +661,32 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "down-jacket",
+      "keyword": "羽絨外套 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依台灣濕冷通勤、旅行與戶外活動比較羽絨及化纖保暖外套，核對蓬鬆度、填充重量、防潑水及版型。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/bsmiGIP/wSite/fp?ctNode=8745&mp=1&xItem=81158",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.rei.com/learn/expert-advice/insulated-outerwear.html?related-style-id=251136",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.uniqlo.com/tw/zh/special-feature/sustainability/repair-your-lifewear/ultra-light-down",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-11-30"
     }
   ]
 }
