@@ -31,9 +31,23 @@ for(const path of ['index.html','search/index.html','compare/index.html','deals/
  assert(!files[path].includes(row.productUrl));
  assert(pageMarkup(path,snapshot,new URLSearchParams('q=USB-C&id=1&id=2')).includes('USB-C'));
 }
+const categoryPath='categories/index.html';
+assert(files[categoryPath].includes('data-catalog-target="'+categoryPath+'"'));
+assert(files[categoryPath].includes('content="noindex,follow"'));
+assert(!files[categoryPath].includes(row.productUrl));
+const categoryHtml=pageMarkup(categoryPath,snapshot,new URLSearchParams('category=1'));
+assert(categoryHtml.includes('<h1>電子配件</h1>')&&categoryHtml.includes('catalog-grid')&&categoryHtml.includes(row.productUrl));
+assert(!categoryHtml.includes('NT$ 299'));
+assert(pageMarkup(categoryPath,snapshot,new URLSearchParams('category=999')).includes('此分類目前無可展示商品'));
+assert(!pageMarkup(categoryPath,null,new URLSearchParams('category=1')).includes(row.productUrl));
+assert(pageMarkup(categoryPath,snapshot).includes('index.html?category=1'));
+assert(catalogMarkup(snapshot).dealSection().includes('categories/index.html?category=1'));
+assert(!catalogMarkup(snapshot).dealSection().includes('categories/1/index.html'));
 assert(catalogMarkup(snapshot).guideCatalog('usb-c-phone-charger').includes('rel="sponsored nofollow noopener noreferrer"'));
 for(const path of ['tools/index.html','unit-price/index.html','about/index.html','guides/index.html','tools/electricity-cost/index.html'])assert(!files[path].includes('data-catalog-target='));
 for(const path of ['/','/guides/usb-c-phone-charger/','/search/','/compare/','/deals/','/tools/','/robots.txt','/sitemap.xml','/assets/catalog-client.mjs'])assert(!staticRoutes.include.some(rule=>rule.endsWith('*')?path.startsWith(rule.slice(0,-1)):path===rule),path);
+for(const path of ['/categories/','/categories/index.html','/categories/index'])assert(staticRoutes.exclude.includes(path));
+assert(!files['sitemap.xml'].includes('/categories/'));
 for(const path of ['/api/catalog','/api/catalog-data','/api/metrics','/admin','/categories/*'])assert(staticRoutes.include.includes(path));
 for(const module of clientModules)assert.equal(await readFile('public/assets/'+module,'utf8'),await readFile('src/'+module,'utf8'));
 const routes=JSON.parse(await readFile('public/_routes.json','utf8'));assert.deepEqual(routes,staticRoutes);
