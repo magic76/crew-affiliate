@@ -37,12 +37,16 @@ assert.equal((await catalogApi(post(valid),env,{verify})).status,200);
 assert(data.has(KEY));
 const status=await (await catalogApi(new Request(url),env)).json();assert.equal(status.ready,true);assert.equal(status.protocol,5);
 const next=()=>new Response('fallback',{status:404});
-for(const path of ['/','/deals/','/categories/1/','/guides/usb-c-phone-charger/']){
+for(const path of ['/','/deals/','/guides/usb-c-phone-charger/']){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),env,next,guides,products);
  assert.equal(res.status,200);assert.equal(res.headers.get('Cache-Control'),'no-store');assert((await res.text()).includes('USB-C 充電器'));
 }
 assert.equal((await catalogPage(new Request('https://preview.pages.dev/'),env,next,guides,products)).status,404);
 assert.equal((await catalogPage(new Request('https://hicrewapps.com/assets/site.css'),env,next,guides,products)).status,404);
+for(const path of ['/categories/1','/categories/1/','/categories/1/index.html','/affiliate/categories/1/']){
+ const res=await catalogPage(new Request('https://hicrewapps.com'+path+'?utm_source=test'),{...env,CATALOG_KV:{get(){throw Error('legacy redirect must not read KV');}}},next,guides,products);
+ assert.equal(res.status,301);assert.equal(res.headers.get('Location'),'https://hicrewapps.com/categories/?utm_source=test&category=1');
+}
 const search=await catalogPage(new Request('https://hicrewapps.com/search/?q=USB-C&max=200'),env,next,guides,products);
 assert.equal(search.status,200);assert((await search.text()).includes('找到 <strong>1</strong> 筆商品'));
 const emptySearch=await catalogPage(new Request('https://hicrewapps.com/search/?max=10'),env,next,guides,products);
@@ -62,7 +66,7 @@ for(const path of urls){
  assert.equal(res.status,200);assert.equal(res.headers.get('X-Robots-Tag'),'index, follow');
  const html=await res.text();assert(html.includes('content="index,follow"'));assert(html.includes('rel="canonical" href="https://hicrewapps.com'+path+'"'));
 }
-for(const path of ['/search/?q=USB-C','/deals/','/categories/1/']){
+for(const path of ['/search/?q=USB-C','/deals/']){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),seo,next,guides,products);
  assert.equal(res.status,200);assert.equal(res.headers.get('X-Robots-Tag'),'noindex, follow');assert((await res.text()).includes('content="noindex,follow"'));
 }

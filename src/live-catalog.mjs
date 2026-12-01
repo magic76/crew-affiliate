@@ -130,8 +130,11 @@ export async function catalogPage(request,env,next,guides,products){
     const rest=url.pathname.slice('/affiliate'.length)||'/';
     const target=route(rest);
     if(!target||target.startsWith('guides/')&&target!=='guides/index.html'&&!guides.some(g=>'guides/'+g.slug+'/index.html'===target))return new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex','Cache-Control':'no-store'}});
-    url.pathname=canonicalPath(target);return Response.redirect(url.href,301);
+    const category=target.match(/^categories\/([1-9]\d{0,15})\/index\.html$/);url.pathname=category?'/categories/':canonicalPath(target);if(category)url.searchParams.set('category',category[1]);return Response.redirect(url.href,301);
   }
+  // Old category links need only a redirect, never a KV read or HTML render.
+  const legacyCategory=route(url.pathname)?.match(/^categories\/([1-9]\d{0,15})\/index\.html$/);
+  if(legacyCategory){url.pathname='/categories/';url.searchParams.set('category',legacyCategory[1]);return Response.redirect(url.href,301);}
   const base=env.SEO_INDEX_ENABLED==='1'?'https://'+HOST:'';
   const key=route(url.pathname);
   if(url.pathname==='/robots.txt'||url.pathname==='/sitemap.xml'){

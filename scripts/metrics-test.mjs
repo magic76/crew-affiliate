@@ -8,6 +8,8 @@ assert.equal((await recordMetric(req(event),env,guides,now)).status,204);
 assert.deepEqual(writes,[['2026-11-28','/guides/usb-c-phone-charger/','affiliate_click','coupang']]);
 assert.equal((await recordMetric(req({...event,page:'/categories/123/',event:'pageview',provider:''}),env,guides,now)).status,204);
 assert.equal(writes[1][1],'/categories/');
+assert.equal(pageBucket('/categories/',guides),'/categories/');
+assert.equal(pageBucket('/categories/index.html',guides),'/categories/');
 assert.equal(pageBucket('/index.html',guides),'/');
 assert.equal(pageBucket('/guides/not-existing/',guides),null);
 for(const [request,status] of [[req(event,{Origin:'https://other.example'}),403],[req(event,{'Sec-Fetch-Site':'cross-site'}),403],[req(event,{'Sec-GPC':'1'}),204],[req(event,{DNT:'1'}),204],[req({...event,page:'/search/?q=private'}),400],[req({...event,provider:'unknown'}),400],[req({...event,productId:'1'}),400],[req({...event,page:'a'.repeat(600)}),413],[new Request(origin+'/api/metrics'),405],[req(event,{},'https://preview.pages.dev/api/metrics'),404]])assert.equal((await recordMetric(request,env,guides,now)).status,status);

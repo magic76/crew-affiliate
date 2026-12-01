@@ -54,7 +54,7 @@ export async function hydrateCatalog(target,{fetchImpl=fetch}={}){
   if(response.ok)current=freshSnapshot(await response.json());
  }catch{}
  if(!current){
-  if(target==='search/index.html')display(null);
+  if(target==='search/index.html'||target==='categories/index.html')display(null);
   return;
  }
  display(current);watch();expire();

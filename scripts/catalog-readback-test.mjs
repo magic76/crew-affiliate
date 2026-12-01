@@ -7,7 +7,7 @@ const html='<section id="daily-deals" class="catalog-grid">找到 <strong>1</str
 const fetchImpl=async url=>{calls.push(new URL(url).pathname);return url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response(html);};
 const opts={fetchImpl,attempts:1,delayImpl:async()=>{}};
 assert.equal(await verifyPublished(snapshot,opts),5);
-assert.deepEqual(calls.sort(),['/','/search/','/api/catalog','/categories/1/','/deals/','/guides/usb-c-phone-charger/'].sort());
+assert.deepEqual(calls.sort(),['/','/search/','/api/catalog','/categories/','/deals/','/guides/usb-c-phone-charger/'].sort());
 await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:'2000-01-01T00:00:00Z'}):new Response(html)}));
 await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response('no cards')}));
 console.log('Production readback tests passed');
@@ -21,7 +21,7 @@ const staticFetch=async url=>{
  if(path==='/api/catalog')return Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:verified.fetchedAt});
  if(path==='/api/catalog-data')return Response.json(verified);
  if(path==='/assets/catalog-client.mjs')return new Response('hydrateCatalog');
- if(path.startsWith('/categories/'))return new Response(html);
+ if(path==='/categories/')assert.equal(new URL(url).searchParams.get('category'),'1');
  const key=path==='/'?'index.html':path.slice(1)+'index.html';
  return new Response('<script data-catalog-target="'+key+'" src="/assets/catalog-client.mjs"></script><script src="/assets/product-image.js"></script><div data-live-guide="'+path.split('/')[2]+'"></div>');
 };
