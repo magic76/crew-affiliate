@@ -48,11 +48,22 @@ export async function checkIdentity(token,{fetchImpl=fetch,now=Date.now(),purpos
   }catch{return stage;}
 }
 export async function authorize(token,opts){return await checkIdentity(token,opts)==='ok';}
+// Keep one validated snapshot per isolate; KV remains authoritative on every read.
+let cachedRaw=null,cachedCatalog=null;
 export async function readCatalog(env){
   if(!enabled(env))return null;
   try{
     const raw=await env.CATALOG_KV.get(KEY);
-    return raw?validateCatalog(JSON.parse(raw)):null;
+    if(!raw)return null;
+    const now=Date.now();
+    if(raw===cachedRaw&&cachedCatalog){
+      const fetched=Date.parse(cachedCatalog.fetchedAt);
+      if(fetched<=now+60000&&now-fetched<CATALOG_MAX_AGE_MS)return cachedCatalog;
+      return null;
+    }
+    const catalog=validateCatalog(JSON.parse(raw),new Date(now));
+    cachedRaw=raw;cachedCatalog=catalog;
+    return catalog;
   }catch{return null;}
 }
 async function readBody(request){
@@ -114,16 +125,19 @@ export async function catalogPage(request,env,next,guides,products){
   const base=env.SEO_INDEX_ENABLED==='1'?'https://'+HOST:'';
   const key=route(url.pathname);
   if(url.pathname==='/robots.txt'||url.pathname==='/sitemap.xml'){
-    const body=render(guides,products,base)[url.pathname.slice(1)];
+    const body=render(guides,products,base,null,new URLSearchParams(),{target:url.pathname.slice(1)})[url.pathname.slice(1)];
     if(body===undefined)return new Response('Not found',{status:404});
     return new Response(request.method==='HEAD'?null:body,{headers:{'Content-Type':url.pathname.endsWith('.xml')?'application/xml; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
   }
   if(!key)return next();
   const eligible=!!base&&indexable(key);
   if(url.pathname!==canonicalPath(key)){url.pathname=canonicalPath(key);return Response.redirect(url.href,301);}
-  const current=await readCatalog(env);
+  // These pages do not display live offers. Keep the existing SEO/metrics host gate,
+  // but do not fetch or validate the catalog when it cannot affect their content.
+  const catalogIndependent=key==='guides/index.html'||(eligible&&['unit-price/index.html','tools/index.html','tools/electricity-cost/index.html','tools/ownership-cost/index.html','tools/dehumidifier/index.html','tools/air-conditioner/index.html','tools/tv-size/index.html','about/index.html'].includes(key));
+  const current=catalogIndependent?null:await readCatalog(env);
   if(!current&&!eligible&&!['guides/index.html','search/index.html','compare/index.html'].includes(key))return next();
-  const html=render(guides,products,base,current,url.searchParams,{production:true,metricsEnabled:env.METRICS_ENABLED==='1'&&!!env.METRICS_DB,ga4Id:env.GA4_MEASUREMENT_ID,coupangSubId:env.COUPANG_REPORT_SUB_ID||undefined,coupangGuideLinks:env.COUPANG_GUIDE_LINKS_JSON})[key];
+  const html=render(guides,products,base,current,url.searchParams,{target:key,validatedSnapshot:true,production:true,metricsEnabled:env.METRICS_ENABLED==='1'&&!!env.METRICS_DB,ga4Id:env.GA4_MEASUREMENT_ID,coupangSubId:env.COUPANG_REPORT_SUB_ID||undefined,coupangGuideLinks:env.COUPANG_GUIDE_LINKS_JSON})[key];
   if(!html)return new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex','Cache-Control':'no-store'}});
   return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':eligible?'index, follow':'noindex, follow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
 }
