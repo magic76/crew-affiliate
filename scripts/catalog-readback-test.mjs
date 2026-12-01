@@ -11,3 +11,21 @@ assert.deepEqual(calls.sort(),['/','/search/','/api/catalog','/categories/1/','/
 await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:'2000-01-01T00:00:00Z'}):new Response(html)}));
 await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response('no cards')}));
 console.log('Production readback tests passed');
+
+const staticProduct={...product,categoryName:'電子配件',isRocket:true};
+const normalized={version:1,fetchedAt:new Date().toISOString(),deals:[staticProduct],categories:[{categoryId:'1',categoryName:'電子配件',available:true,products:[staticProduct]}],guides:{'usb-c-phone-charger':[staticProduct]}};
+const {validateCatalog}=await import('../src/catalog-model.mjs');
+const verified=validateCatalog(normalized);
+const staticFetch=async url=>{
+ const path=new URL(url).pathname;
+ if(path==='/api/catalog')return Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:verified.fetchedAt});
+ if(path==='/api/catalog-data')return Response.json(verified);
+ if(path==='/assets/catalog-client.mjs')return new Response('hydrateCatalog');
+ if(path.startsWith('/categories/'))return new Response(html);
+ const key=path==='/'?'index.html':path.slice(1)+'index.html';
+ return new Response('<script data-catalog-target="'+key+'" src="/assets/catalog-client.mjs"></script><script src="/assets/product-image.js"></script><div data-live-guide="usb-c-phone-charger"></div>');
+};
+assert.equal(await verifyPublished(verified,{...opts,fetchImpl:staticFetch}),5);
+await assert.rejects(()=>verifyPublished(verified,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog-data')?Response.json({...verified,fetchedAt:'2000-01-01T00:00:00Z'}):staticFetch(url)}));
+await assert.rejects(()=>verifyPublished(verified,{...opts,fetchImpl:async url=>url.endsWith('/assets/catalog-client.mjs')?new Response('missing',{status:404}):staticFetch(url)}));
+console.log('Static catalog readback checks passed');
