@@ -8,7 +8,8 @@ export function comparison(catalog,params=new URLSearchParams()){
 }
 export function compareMarkup(catalog,params,e,note){
  const {pool,selected,missing}=comparison(catalog,params);
- const price=p=>'NT$ '+new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}).format(p.productPrice);
+ const formatter=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2});
+ const price=p=>'NT$ '+formatter.format(p.productPrice);
  let html='<section class="catalog-page"><a class="back" href="../search/index.html">← 商品探索</a><h1>商品比較</h1><p>選擇兩至三件商品，比對本站最近同步的酷澎價格、分類及配送。</p>';
  if(!catalog)return html+'<p class="search-empty" role="status">商品資料暫未同步，請稍後再試。</p></section>';
  html+=note+'<form class="shopping-search search-filters" action="index.html" method="get"><div class="compare-selects">';
