@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {render,catalogMarkup} from '../src/render.mjs';
+import {freshSnapshot,pageMarkup} from '../src/catalog-client.mjs';
+import {publicCatalog,KEY} from '../src/live-catalog.mjs';
+import {validateCatalog,CATALOG_MAX_AGE_MS} from '../src/catalog-model.mjs';
+import {staticBuildOptions,staticRoutes,clientModules} from '../src/static-build.mjs';
+const guides=JSON.parse(await readFile('data/guides.json','utf8')),products=JSON.parse(await readFile('data/products.json','utf8'));
+const row={productId:'1',productName:'USB-C 65W 多孔充電器',productImage:'https://ads-partners.tw.coupang.com/a.png',productUrl:'https://coupa.ng/test',productPrice:199,categoryName:'電子配件',isRocket:true};
+const snapshot=validateCatalog({version:1,fetchedAt:new Date().toISOString(),deals:[row],categories:[{categoryId:'1',categoryName:'電子配件',available:true,products:[row]}],guides:{'usb-c-phone-charger':[row]},expanded:[{...row,productId:'2',productPrice:299}]});
+const base='https://hicrewapps.com';
+const production=staticBuildOptions({CF_PAGES_BRANCH:'main',SEO_INDEX_ENABLED:'1',METRICS_ENABLED:'1'});
+assert.equal(production.base,base);
+assert.equal(staticBuildOptions({CF_PAGES_BRANCH:'preview',SEO_INDEX_ENABLED:'1'}).base,'');
+assert.equal(staticBuildOptions({CF_PAGES_BRANCH:'main',SEO_INDEX_ENABLED:'0'}).base,'');
+const files=render(guides,products,base,null,new URLSearchParams(),production.options);
+const old=render(guides,products,base,null,new URLSearchParams(),{production:true,metricsEnabled:true});
+assert.equal(files['sitemap.xml'],old['sitemap.xml']);
+assert.equal(files['robots.txt'],old['robots.txt']);
+for(const g of guides){
+ const key='guides/'+g.slug+'/index.html',html=files[key];
+ assert(html.includes('data-catalog-target="'+key+'"'));
+ assert(html.includes('data-live-guide="'+g.slug+'"'));
+ assert(html.includes('content="index,follow"'));
+ assert(html.includes('application/ld+json'));
+ assert(html.includes('assets/metrics.js'));
+ assert.equal(html.match(/<script type="application\/ld\+json">.*?<\/script>/)[0],old[key].match(/<script type="application\/ld\+json">.*?<\/script>/)[0]);
+}
+for(const path of ['index.html','search/index.html','compare/index.html','deals/index.html']){
+ assert(files[path].includes('data-catalog-target="'+path+'"'));
+ assert(!files[path].includes(row.productUrl));
+ assert(pageMarkup(path,snapshot,new URLSearchParams('q=USB-C&id=1&id=2')).includes('USB-C'));
+}
+assert(catalogMarkup(snapshot).guideCatalog('usb-c-phone-charger').includes('rel="sponsored nofollow noopener noreferrer"'));
+for(const path of ['tools/index.html','unit-price/index.html','about/index.html','guides/index.html','tools/electricity-cost/index.html'])assert(!files[path].includes('data-catalog-target='));
+for(const path of ['/','/guides/usb-c-phone-charger/','/search/','/compare/','/deals/','/tools/','/robots.txt','/sitemap.xml','/assets/catalog-client.mjs'])assert(!staticRoutes.include.some(rule=>rule.endsWith('*')?path.startsWith(rule.slice(0,-1)):path===rule),path);
+for(const path of ['/api/catalog','/api/catalog-data','/api/metrics','/admin','/categories/*'])assert(staticRoutes.include.includes(path));
+for(const module of clientModules)assert.equal(await readFile('public/assets/'+module,'utf8'),await readFile('src/'+module,'utf8'));
+const routes=JSON.parse(await readFile('public/_routes.json','utf8'));assert.deepEqual(routes,staticRoutes);
+const now=Date.parse(snapshot.fetchedAt);
+assert(freshSnapshot(snapshot,now+CATALOG_MAX_AGE_MS-1));
+assert.equal(freshSnapshot(snapshot,now+CATALOG_MAX_AGE_MS),null);
+assert.equal(freshSnapshot({...snapshot,expanded:[{...row,productUrl:'https://evil.example'}]},now).expanded.length,0);
+let raw=JSON.stringify(snapshot),reads=0;
+const env={CATALOG_PUBLISH_ENABLED:'1',CATALOG_KV:{get:async key=>{assert.equal(key,KEY);reads++;return raw;}}};
+const request=new Request(base+'/api/catalog-data');
+let response=await publicCatalog(request,env);
+assert.equal(response.status,200);
+assert.deepEqual(await response.json(),snapshot);
+assert.match(response.headers.get('Cache-Control'),/^public, max-age=\d+, must-revalidate$/);
+assert.equal((await publicCatalog(new Request('https://preview.pages.dev/api/catalog-data'),env)).status,404);
+assert.equal((await publicCatalog(new Request(base+'/api/catalog-data',{method:'POST'}),env)).status,405);
+assert.equal(await (await publicCatalog(new Request(base+'/api/catalog-data',{method:'HEAD'}),env)).text(),'');
+raw=JSON.stringify({...snapshot,fetchedAt:new Date(Date.now()-CATALOG_MAX_AGE_MS).toISOString()});
+response=await publicCatalog(request,env);assert.equal(response.status,503);assert.equal(response.headers.get('Cache-Control'),'no-store');
+raw=null;assert.equal((await publicCatalog(request,env)).status,503);
+console.log('Static public routing, SEO parity, client catalog rendering, freshness and public API checks passed');

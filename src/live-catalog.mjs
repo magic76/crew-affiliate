@@ -49,8 +49,8 @@ export async function checkIdentity(token,{fetchImpl=fetch,now=Date.now(),purpos
 }
 export async function authorize(token,opts){return await checkIdentity(token,opts)==='ok';}
 // Keep one validated snapshot per isolate; KV remains authoritative on every read.
-let cachedRaw=null,cachedCatalog=null;
-export async function readCatalog(env){
+let cachedRaw=null,cachedCatalog=null,cachedPublic=null;
+async function readCatalogRecord(env){
   if(!enabled(env))return null;
   try{
     const raw=await env.CATALOG_KV.get(KEY);
@@ -58,13 +58,23 @@ export async function readCatalog(env){
     const now=Date.now();
     if(raw===cachedRaw&&cachedCatalog){
       const fetched=Date.parse(cachedCatalog.fetchedAt);
-      if(fetched<=now+60000&&now-fetched<CATALOG_MAX_AGE_MS)return cachedCatalog;
+      if(fetched<=now+60000&&now-fetched<CATALOG_MAX_AGE_MS)return {body:cachedPublic,catalog:cachedCatalog};
       return null;
     }
     const catalog=validateCatalog(JSON.parse(raw),new Date(now));
-    cachedRaw=raw;cachedCatalog=catalog;
-    return catalog;
+    cachedRaw=raw;cachedCatalog=catalog;cachedPublic=JSON.stringify(catalog);
+    return {body:cachedPublic,catalog};
   }catch{return null;}
+}
+export async function readCatalog(env){return (await readCatalogRecord(env))?.catalog??null;}
+export async function publicCatalog(request,env){
+ if(new URL(request.url).origin!=='https://'+HOST)return json({error:'not found'},404);
+ if(!['GET','HEAD'].includes(request.method))return json({error:'method'},405);
+ const record=await readCatalogRecord(env);
+ if(!record)return json({error:'catalog unavailable'},503);
+ const remaining=Math.floor((Date.parse(record.catalog.fetchedAt)+CATALOG_MAX_AGE_MS-Date.now())/1000);
+ if(remaining<=0)return json({error:'catalog expired'},503);
+ return new Response(request.method==='HEAD'?null:record.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age='+Math.min(60,remaining)+', must-revalidate','X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'}});
 }
 async function readBody(request){
   const reader=request.body?.getReader();
