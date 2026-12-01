@@ -5,7 +5,7 @@ import {catalogPage,KEY} from '../src/live-catalog.mjs';
 import {validateCatalog,CATALOG_MAX_AGE_MS} from '../src/catalog-model.mjs';
 const guides=JSON.parse(await readFile('data/guides.json','utf8'));
 const products=JSON.parse(await readFile('data/products.json','utf8'));
-const rows=Array.from({length:500},(_,i)=>({productId:String(i+1),productName:'USB-C 65W GaN 充電器 '+i,productImage:'https://ads-partners.tw.coupang.com/example.png',productUrl:'https://coupa.ng/test',productPrice:100+i,categoryName:'電子配件',isRocket:true}));
+const rows=Array.from({length:500},(_,i)=>({productId:String(i+1),productName:'USB-C 65W GaN 多孔充電器 '+i,productImage:'https://ads-partners.tw.coupang.com/example.png',productUrl:'https://coupa.ng/test',productPrice:100+i,categoryName:'電子配件',isRocket:true}));
 const snapshot=validateCatalog({version:1,fetchedAt:new Date().toISOString(),deals:rows.slice(0,20),categories:[{categoryId:1,categoryName:'電子配件',available:true,products:rows.slice(20,50)}],guides:{'usb-c-phone-charger':rows.slice(50,80)},expanded:rows});
 const params=new URLSearchParams('q=USB-C&sort=price-desc&id=1&id=2');
 const base='https://hicrewapps.com',options={production:true,metricsEnabled:true};
