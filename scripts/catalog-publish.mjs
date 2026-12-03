@@ -35,7 +35,9 @@ try{
   if(process.env.GITHUB_REPOSITORY!=='magic76/crew-affiliate'||process.env.GITHUB_REF!=='refs/heads/main')throw Error('Not main');
   if(!await waitForEndpoint()){console.log('Catalog publishing disabled or endpoint not available. No provider request made.');process.exit(0);}
   stage='provider-sync';
-  const snapshot=validateCatalog(await syncCatalog({accessKey:process.env.COUPANG_ACCESS_KEY,secretKey:process.env.COUPANG_SECRET_KEY}));
+  const synced=await syncCatalog({accessKey:process.env.COUPANG_ACCESS_KEY,secretKey:process.env.COUPANG_SECRET_KEY});
+  console.log(JSON.stringify({imageDiagnostics:synced.imageDiagnostics}));
+  const snapshot=validateCatalog(synced);
   stage='github-identity';
   const jwt=await token();
   const claims=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString('utf8'));

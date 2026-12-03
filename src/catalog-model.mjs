@@ -50,11 +50,19 @@ function safeUrl(value,kind){
     return valid?u.href:null;
   }catch{return null;}
 }
+export function isCdnProductImage(value){
+  const safe=safeUrl(value,'image');
+  return safe!==null&&new URL(safe).hostname!=='ads-partners.tw.coupang.com';
+}
 export function normalizeProduct(p){
   if(!p||typeof p!=='object')return null;
-  const productId=id(p.productId),productName=name(p.productName),productImage=safeUrl(p.productImage,'image'),productUrl=safeUrl(p.productUrl,'link');
+  const productId=id(p.productId),productName=name(p.productName),primary=safeUrl(p.productImage,'image'),productUrl=safeUrl(p.productUrl,'link');
+  const lifestyle=safeUrl(p.lifestyleImageUrl,'image');
+  // Only provider-supplied CDN URLs; never derive a CDN URL from a signed image.
+  const useLifestyle=!isCdnProductImage(primary)&&isCdnProductImage(lifestyle);
+  const productImage=useLifestyle?lifestyle:primary;
   if(!productId||!productName||!productImage||!productUrl||!Number.isFinite(p.productPrice)||p.productPrice<=0)return null;
-  return {productId,productName,productImage,productUrl,productPrice:p.productPrice,categoryName:name(p.categoryName)||'',isRocket:p.isRocket===true};
+  return {productId,productName,productImage,productUrl,productPrice:p.productPrice,categoryName:name(p.categoryName)||'',isRocket:p.isRocket===true,...(useLifestyle||(p.imageKind==='lifestyle'&&isCdnProductImage(productImage))?{imageKind:'lifestyle'}:{})};
 }
 export function normalizeCategory(c){
   const categoryId=id(c?.categoryId),categoryName=name(c?.categoryName);

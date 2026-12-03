@@ -1,6 +1,6 @@
 import {sign,PRODUCT_PATHS} from '../scripts/coupang-smoke.mjs';
 const ORIGIN='https://api-gateway.tw.coupang.com';
-import {GUIDE_QUERIES,products,categories,SHOPPING_KEYWORDS,MAX_EXPANDED_PRODUCTS} from './catalog-model.mjs';
+import {GUIDE_QUERIES,products,categories,normalizeProduct,isCdnProductImage,SHOPPING_KEYWORDS,MAX_EXPANDED_PRODUCTS} from './catalog-model.mjs';
 export {GUIDE_QUERIES,products,categories,normalizeProduct,normalizeCategory,validateCatalog} from './catalog-model.mjs';
 export async function fetchRows({path,query='',accessKey,secretKey,fetchImpl=fetch}){
   const auth=sign({accessKey,secretKey,path,query,method:'GET'});
@@ -13,7 +13,24 @@ export async function fetchRows({path,query='',accessKey,secretKey,fetchImpl=fet
   return rows;
 }
 export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new Date(),expand=true,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
-  const request=(path,query='')=>fetchRows({path,query,accessKey,secretKey,fetchImpl});
+  const mainImages=new Map();
+  const imageKey=p=>JSON.stringify([p.productId,p.productName]);
+  const imageDiagnostics={searchRows:0,searchCdnMain:0,searchSignedMain:0,searchLifestyleProvided:0,searchLifestyleCdn:0,mainImageReplacements:0,lifestyleRows:0};
+  const request=async(path,query='')=>{
+    const rows=await fetchRows({path,query,accessKey,secretKey,fetchImpl});
+    for(const raw of rows){
+      if(path===PRODUCT_PATHS.search){
+        imageDiagnostics.searchRows++;
+        if(isCdnProductImage(raw?.productImage))imageDiagnostics.searchCdnMain++;
+        else if(typeof raw?.productImage==='string'&&raw.productImage.startsWith('https://ads-partners.tw.coupang.com/'))imageDiagnostics.searchSignedMain++;
+        if(typeof raw?.lifestyleImageUrl==='string'&&raw.lifestyleImageUrl)imageDiagnostics.searchLifestyleProvided++;
+        if(isCdnProductImage(raw?.lifestyleImageUrl))imageDiagnostics.searchLifestyleCdn++;
+      }
+      const p=normalizeProduct(raw);
+      if(p&&p.imageKind!=='lifestyle'&&isCdnProductImage(p.productImage)&&!mainImages.has(imageKey(p)))mainImages.set(imageKey(p),p.productImage);
+    }
+    return rows;
+  };
   const [rawDeals,rawCategories]=await Promise.all([request(PRODUCT_PATHS.goldbox),request(PRODUCT_PATHS.hotcategories)]);
   const rawGuides=[];
   for(const g of Object.values(GUIDE_QUERIES)){
@@ -72,5 +89,17 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
     }
   }
   diagnostic.added=expanded.length;
-  return {version:1,fetchedAt:now.toISOString(),deals,categories:categoryResults,guides,expanded,expansion:diagnostic,guideDiagnostics,fallback};
+  // Reuse only the official main image for the exact same product ID and name.
+  // Do this once during publishing, not on each visitor request.
+  const preferMain=p=>{
+    const main=mainImages.get(imageKey(p));
+    if(main&&(p.imageKind==='lifestyle'||!isCdnProductImage(p.productImage))){
+      const {imageKind,...rest}=p;
+      imageDiagnostics.mainImageReplacements++;
+      return {...rest,productImage:main};
+    }
+    if(p.imageKind==='lifestyle')imageDiagnostics.lifestyleRows++;
+    return p;
+  };
+  return {version:1,fetchedAt:now.toISOString(),deals:deals.map(preferMain),categories:categoryResults.map(c=>({...c,products:c.products.map(preferMain)})),guides:Object.fromEntries(Object.entries(guides).map(([slug,rows])=>[slug,rows.map(preferMain)])),expanded:expanded.map(preferMain),expansion:diagnostic,guideDiagnostics,fallback,imageDiagnostics};
 }
