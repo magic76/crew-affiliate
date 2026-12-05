@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {webcrypto} from 'node:crypto';
 import {authorize,catalogApi,catalogPage,KEY,AUDIENCE} from '../src/live-catalog.mjs';
-import {validateCatalog,CATALOG_MAX_AGE_MS} from '../src/catalog-model.mjs';
+import {validateCatalog,CATALOG_MAX_AGE_MS,CATALOG_RULES_REVISION} from '../src/catalog-model.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const guides=JSON.parse(await readFile('data/guides.json','utf8')),products=JSON.parse(await readFile('data/products.json','utf8'));
 const fixture={productId:123,productName:'USB-C 充電器',productImage:'https://ads-partners.tw.coupang.com/example.png',productUrl:'https://coupa.ng/test',productPrice:199,categoryName:'電子配件'};
@@ -29,13 +29,15 @@ assert.equal(await verify(await jwt({...claim,iat:seconds-601})),false);
 assert.equal(await verify(await jwt({...claim,nbf:seconds+31})),false);
 for(const bad of [{aud:'wrong'},{repository_id:'0'},{ref:'refs/heads/evil'},{exp:seconds-1},{workflow_ref:'other'},{sub:''},{event_name:'pull_request'},{repository:'other/repo'}])assert.equal(await verify(await jwt({...claim,...bad})),false);
 assert.equal(await verify(valid.slice(0,-8)+'AAAAAAAA'),false);
-function post(token,body=snapshot){return new Request(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});}
+function post(token,body=snapshot,revision=CATALOG_RULES_REVISION){return new Request(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Catalog-Rules-Revision':revision},body:JSON.stringify(body)});}
 assert.equal((await catalogApi(post(valid),{...env,CATALOG_PUBLISH_ENABLED:'0'},{verify})).status,503);
 assert.equal((await catalogApi(post('bad'),env,{verify})).status,401);
+assert.equal((await catalogApi(post(valid,snapshot,'old-rules'),env,{verify})).status,409);
+assert.equal(data.has(KEY),false);
 assert.equal((await catalogApi(post(valid,{...snapshot,fetchedAt:'2000-01-01T00:00:00Z'}),env,{verify})).status,400);
 assert.equal((await catalogApi(post(valid),env,{verify})).status,200);
 assert(data.has(KEY));
-const status=await (await catalogApi(new Request(url),env)).json();assert.equal(status.ready,true);assert.equal(status.protocol,5);
+const status=await (await catalogApi(new Request(url),env)).json();assert.equal(status.ready,true);assert.equal(status.protocol,5);assert.equal(status.rulesRevision,CATALOG_RULES_REVISION);
 const next=()=>new Response('fallback',{status:404});
 for(const path of ['/','/deals/','/guides/usb-c-phone-charger/']){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),env,next,guides,products);

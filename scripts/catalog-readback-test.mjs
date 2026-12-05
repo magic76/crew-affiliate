@@ -1,15 +1,21 @@
 import assert from 'node:assert/strict';
-import {verifyPublished} from '../src/catalog-readback.mjs';
+import {verifyPublished,matchingCatalogEndpoint} from '../src/catalog-readback.mjs';
+import {CATALOG_RULES_REVISION} from '../src/catalog-model.mjs';
+const protocol={protocol:5,rulesRevision:CATALOG_RULES_REVISION};
+assert(matchingCatalogEndpoint(protocol));
+assert(!matchingCatalogEndpoint({protocol:5}));
+assert(!matchingCatalogEndpoint({...protocol,rulesRevision:'old-rules'}));
 const product={productId:'1',productName:'USB-C 充電器',productPrice:199,productImage:'https://t2c.coupangcdn.com/test.png',productUrl:'https://coupa.ng/test'};
 const snapshot={fetchedAt:new Date().toISOString(),deals:[product],categories:[{categoryId:'1',products:[product]}],guides:{'usb-c-phone-charger':[product]}};
 const calls=[];
 const html='<section id="daily-deals" class="catalog-grid">找到 <strong>1</strong> 筆商品 每日特價 <section id="guide-products"><h2>相關商品</h2><img data-product-image><script src="/assets/product-image.js"></script></section> <div class="catalog-card">NT$ 199<a rel="sponsored nofollow noopener noreferrer">商品</a></div></section>';
-const fetchImpl=async url=>{calls.push(new URL(url).pathname);return url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response(html);};
+const fetchImpl=async url=>{calls.push(new URL(url).pathname);return url.endsWith('/api/catalog')?Response.json({...protocol,ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response(html);};
 const opts={fetchImpl,attempts:1,delayImpl:async()=>{}};
 assert.equal(await verifyPublished(snapshot,opts),5);
 assert.deepEqual(calls.sort(),['/','/search/','/api/catalog','/categories/','/deals/','/guides/usb-c-phone-charger/'].sort());
-await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:'2000-01-01T00:00:00Z'}):new Response(html)}));
-await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response('no cards')}));
+await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({...protocol,ready:true,counts:{uniqueProducts:1},fetchedAt:'2000-01-01T00:00:00Z'}):new Response(html)}));
+await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({...protocol,ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response('no cards')}));
+await assert.rejects(()=>verifyPublished(snapshot,{...opts,fetchImpl:async url=>url.endsWith('/api/catalog')?Response.json({...protocol,rulesRevision:'old-rules',ready:true,counts:{uniqueProducts:1},fetchedAt:snapshot.fetchedAt}):new Response(html)}));
 console.log('Production readback tests passed');
 
 const staticProduct={...product,categoryName:'電子配件',isRocket:true};
@@ -18,7 +24,7 @@ const {validateCatalog,guideOffers}=await import('../src/catalog-model.mjs');
 const verified=validateCatalog(normalized);
 const staticFetch=async url=>{
  const path=new URL(url).pathname;
- if(path==='/api/catalog')return Response.json({ready:true,counts:{uniqueProducts:1},fetchedAt:verified.fetchedAt});
+ if(path==='/api/catalog')return Response.json({...protocol,ready:true,counts:{uniqueProducts:1},fetchedAt:verified.fetchedAt});
  if(path==='/api/catalog-data')return Response.json(verified);
  if(path==='/assets/catalog-client.mjs')return new Response('hydrateCatalog');
  if(path==='/categories/')assert.equal(new URL(url).searchParams.get('category'),'1');
