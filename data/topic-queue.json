@@ -735,6 +735,194 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-11-30"
+    },
+    {
+      "id": "dehumidifier",
+      "keyword": "除濕機 選購",
+      "cluster": "家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "從房間大小、潮濕程度、額定除濕能力、水箱與能源效率選擇除濕機，並核對安全標示。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8155&mp=1&xItem=119038",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "air-purifier",
+      "keyword": "空氣清淨機 選購",
+      "cluster": "家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依房間面積、潔淨空氣輸出率、濾網更換費與運轉音比較空氣清淨機。",
+      "evidence": [
+        {
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8024&mp=6&xItem=101534",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "air-fryer",
+      "keyword": "氣炸鍋 選購",
+      "cluster": "廚房家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依每次烹調份量、實際炸籃面積、控溫及清潔方式選擇氣炸鍋，核對安全標示與保固。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/fp?ctNode=8745&mp=5&xItem=120714",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "robot-vacuum",
+      "keyword": "掃地機器人 選購",
+      "cluster": "家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依地板環境、門檻、家具間隙與清潔需求比較掃地機器人的導航、吸拖和基站功能。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8155&mp=3&xItem=111992",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "cordless-vacuum",
+      "keyword": "無線吸塵器 選購",
+      "cluster": "家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "從地板和家具清潔情境、不同模式續航、手持重量與維護成本比較無線吸塵器。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8155&mp=3&xItem=111992",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "rice-cooker",
+      "keyword": "電子鍋 選購",
+      "cluster": "廚房家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依每次煮飯量、內鍋尺寸、烹調功能與清潔需求比較電子鍋，注意使用安全。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/fp?ctNode=3584&mp=1&xItem=50648",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "electric-kettle",
+      "keyword": "快煮壺 選購",
+      "cluster": "廚房家電",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依每次煮水量、壺身材質、倒水操作與溫控需求選擇快煮壺，核對電器安全及清潔方式。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=9898&mp=58&xItem=112032",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "hand-warmer",
+      "keyword": "暖暖包 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "比較一次性手握及貼式暖暖包的使用情境、包裝入數、標示發熱時間與低溫燙傷風險。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/EpaperView.jsp?ctRootId=56&no=8",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "down-duvet",
+      "keyword": "羽絨被 選購",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "比較羽絨被填充成分、填充量、車縫結構與尺寸，依冬季室溫及保養需求選擇。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/ct?ctNode=8745&mp=1&xItem=81158",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "luggage",
+      "keyword": "行李箱 選購",
+      "cluster": "旅行用品",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依航空公司規則、旅程收納需求、實際外部尺寸及空箱重量比較行李箱。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/bsmiGIP/wSite/fp?ctNode=8155&mp=3&xItem=99692",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.china-airlines.com/tw/zh/prepare-for-the-fly/information/baggage/carry-on-baggage?tab=BasicRegulationsTab",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-05"
     }
   ]
 }
