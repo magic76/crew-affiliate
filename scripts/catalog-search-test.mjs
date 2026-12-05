@@ -93,3 +93,13 @@ const footBathPage=render(guides,[],'',footBathProducts)['guides/foot-bath/index
 assert(footBathPage.includes('Kinyo 自動按摩恆溫足浴機'));
 assert(footBathPage.includes('相關商品')&&footBathPage.includes('參考資料與編輯說明'));
 assert(render(guides,[],'https://hicrewapps.com')['sitemap.xml'].includes('/guides/foot-bath/'));
+
+// New household and travel guides: validated matching offers only, indexed with existing SEO contract.
+for(const [i,[slug,good,bad]] of [["dehumidifier","日立 12L 除濕機","除濕機專用濾網"],["air-purifier","家用 HEPA 空氣清淨機","空氣清淨機專用濾網"],["air-fryer","5L 氣炸鍋","氣炸鍋專用烘焙紙"],["robot-vacuum","掃拖機器人 自動集塵","掃地機器人替換拖布"],["cordless-vacuum","手持無線吸塵器","無線吸塵器替換濾網"],["rice-cooker","IH 電子鍋 6人份","電子鍋專用內鍋"],["electric-kettle","1.5L 不鏽鋼快煮壺","快煮壺替換底座"],["hand-warmer","手握式暖暖包 30入","暖暖包收納袋"],["down-duvet","雙人 90% 羽絨被","羽絨被專用被套"],["luggage","20吋登機箱 萬向輪","行李箱保護套"]].entries()){
+ const goodId=200+i*2,badId=goodId+1;
+ const fresh={...snapshot,expanded:[product(goodId,good,999),product(badId,bad,199)]};
+ assert.deepEqual(guideOffers(validateCatalog(fresh),slug).map(p=>p.productId),[String(goodId)],slug);
+ const guidePage=render(guides,[],'',fresh)['guides/'+slug+'/index.html'];
+ assert(guidePage.includes(good)&&guidePage.includes('參考資料與編輯說明'),slug);
+ assert(render(guides,[],'https://hicrewapps.com')['sitemap.xml'].includes('/guides/'+slug+'/'),slug);
+}

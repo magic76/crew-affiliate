@@ -38,7 +38,17 @@ export const GUIDE_QUERIES=Object.freeze({
   'humidifier':{keyword:'加濕器',match:/^(?!.*(?:除濕機|除濕盒|替換濾芯|濾芯單售|棉棒單售|零件|精油單售))(?=.*(?:加濕器|加溼器|加濕機|加溼機|水氧機|humidifier))/i},
   'down-jacket':{keyword:'羽絨外套',match:/^(?!.*(?:羽絨被|羽絨枕|羽絨睡袋|羽絨清潔劑|羽絨洗劑))(?=.*(?:羽絨(?:外套|衣|夾克)|保暖外套|鋪棉外套|棉服|down jacket|puffer jacket))/i},
   'thermal-underwear':{keyword:'發熱衣',match:/^(?!.*(?:USB|電熱衣|電熱背心|電池|暖暖包|發熱襪|發熱褲))(?=.*(?:發熱衣|保暖內衣|保暖上衣|刷毛內衣|HEATTECH|thermal underwear))/i},
-  'foot-bath':{keyword:'足浴機',match:/^(?!.*(?:浴鹽|浴包|藥包|泡腳粉|泡腳袋|替換|配件|收納袋|防塵蓋|純木桶))(?=.*(?:足浴機|泡腳機|電動(?:足浴盆|泡腳桶)|恆溫足浴盆|按摩泡腳桶))/i}
+  'foot-bath':{keyword:'足浴機',match:/^(?!.*(?:浴鹽|浴包|藥包|泡腳粉|泡腳袋|替換|配件|收納袋|防塵蓋|純木桶))(?=.*(?:足浴機|泡腳機|電動(?:足浴盆|泡腳桶)|恆溫足浴盆|按摩泡腳桶))/i},
+  "dehumidifier":{keyword:"除濕機",match:/^(?!.*(?:除濕盒|除濕袋|濾網單售|濾芯|排水管|專用濾網|防塵罩|零件|替換))(?=.*(?:除濕機|抽濕機|dehumidifier))/i},
+  "air-purifier":{keyword:"空氣清淨機",match:/^(?!.*(?:濾網單售|替換|專用濾網|濾芯|耗材|零件|防塵罩))(?=.*(?:空氣清淨機|空氣清潔機|空氣淨化器|air purifier))/i},
+  "air-fryer":{keyword:"氣炸鍋",match:/^(?!.*(?:烘焙紙|墊紙|專用紙|矽膠墊|替換|配件|零件|專用炸籃|清潔刷))(?=.*(?:氣炸鍋|空氣炸鍋|air fryer))/i},
+  "robot-vacuum":{keyword:"掃地機器人",match:/^(?!.*(?:替換|耗材|專用濾網|濾芯|集塵袋|替換拖布|配件|零件|邊刷|主刷單售))(?=.*(?:掃地機器人|掃拖機器人|掃地機器|robot vacuum))/i},
+  "cordless-vacuum":{keyword:"無線吸塵器",match:/^(?!.*(?:替換|專用濾網|濾芯|集塵袋|配件|零件|充電器單售|電池單售|吸頭單售|掃地機器人))(?=.*(?:無線|充電式|cordless))(?=.*(?:吸塵器|吸塵機|vacuum))/i},
+  "rice-cooker":{keyword:"電子鍋",match:/^(?!.*(?:內鍋單售|替換|專用內鍋|零件|配件|電源線單售|蒸盤單售|米杯單售))(?=.*(?:電子鍋|電飯鍋|rice cooker))/i},
+  "electric-kettle":{keyword:"快煮壺",match:/^(?!.*(?:替換|零件|配件|底座單售|壺蓋單售|電源線單售|水垢清潔劑))(?=.*(?:快煮壺|電熱水壺|電水壺|electric kettle))/i},
+  "hand-warmer":{keyword:"暖暖包",match:/^(?!.*(?:充電式|電暖|暖手寶|暖暖包收納袋|暖暖包套|暖暖包袋|空袋|零件))(?=.*(?:暖暖包|暖暖貼|暖貼))/i},
+  "down-duvet":{keyword:"羽絨被",match:/^(?!.*(?:被套|枕頭|羽絨枕|羽絨衣|羽絨外套|睡袋|清潔劑|收納袋|替換))(?=.*(?:羽絨被|羽毛被|down duvet))/i},
+  "luggage":{keyword:"行李箱",match:/^(?!.*(?:保護套|收納袋|行李牌|束帶|替換|零件|配件|輪子單售|秤重器|行李秤))(?=.*(?:行李箱|旅行箱|登機箱|suitcase))/i}
 });
 const id=v=>(typeof v==='string'||Number.isSafeInteger(v))&&/^[1-9]\d{0,15}$/.test(String(v))?String(v):null;
 const name=v=>typeof v==='string'&&v.trim().length>0&&v.length<=200?v.trim():null;
