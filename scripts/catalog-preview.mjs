@@ -52,13 +52,15 @@ if(process.argv.includes('--self-test')){
     if(u.pathname.endsWith('/search'))searchCalls.push(u.searchParams.get('keyword'));
     const n=Number(u.searchParams.get('limit')||30);
     const keyword=u.searchParams.get('keyword')||'充電器';
-    const rows=Array.from({length:n},()=>({...fixture,productId:++nextId,productName:keyword}));
+    const productName=keyword==='旅行轉接頭'?'不相容的手機殼':keyword;
+    const rows=Array.from({length:n},(_,i)=>({...fixture,productId:++nextId,productName:keyword==='萬用轉接頭'&&i===0?'不相容的手機殼':productName}));
     return {ok:true,status:200,json:async()=>({rCode:'0',data:u.pathname.endsWith('/search')?{productData:rows}:rows})};
   };
   const grown=await syncCatalog({accessKey:'test',secretKey:'secret',now:when,clock:()=>0,delay:async()=>{},fetchImpl:provider});
   const grownValid=validateCatalog(grown,when);
   assert.equal(catalogCounts(grownValid).uniqueProducts,TARGET_UNIQUE_PRODUCTS);
   assert(grown.expansion.keywordRequests>0);
+  assert(searchCalls.includes('萬用轉接頭'));
   assert(grown.guides['travel-plug-adapter'].length>=5);
   assert(grown.guides['travel-plug-adapter'].every(p=>GUIDE_QUERIES['travel-plug-adapter'].match.test(p.productName)));
   assert(grown.expanded.every(p=>Number(p.productId)>0));
