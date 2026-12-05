@@ -33,7 +33,9 @@ jobs:
           if (status.protocol !== 5 || typeof status.enabled !== 'boolean' || typeof status.ready !== 'boolean') throw Error('Unexpected catalog status');
           const age = Date.now() - Date.parse(status.fetchedAt);
           if (status.ready && (!Number.isFinite(age) || age < 0)) throw Error('Invalid catalog timestamp');
-          const due = status.enabled && (!status.ready || age >= 60 * 60 * 1000);
+          // Relevant main pushes must republish after the matching deployment is live.
+          // Scheduled/manual heartbeat retains the existing 60-minute freshness gate.
+          const due = status.enabled && (process.env.GITHUB_EVENT_NAME === 'push' || !status.ready || age >= 60 * 60 * 1000);
           appendFileSync(process.env.GITHUB_OUTPUT, 'due=' + due + '\n');
           console.log(JSON.stringify({due,ready:status.ready,fetchedAt:status.fetchedAt}));
           JS

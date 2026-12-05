@@ -1,6 +1,7 @@
-import {guideOffers,validateCatalog} from './catalog-model.mjs';
+import {guideOffers,validateCatalog,CATALOG_RULES_REVISION} from './catalog-model.mjs';
 import {render,catalogMarkup} from './render.mjs';
 import {catalogCounts} from './catalog-search.mjs';
+export function matchingCatalogEndpoint(status){return status?.protocol===5&&status.rulesRevision===CATALOG_RULES_REVISION;}
 export async function verifyPublished(snapshot,{fetchImpl=fetch,delayImpl=ms=>new Promise(r=>setTimeout(r,ms)),attempts=12}={}){
   const origin='https://hicrewapps.com',endpoint=origin+'/api/catalog';
   const guides=Object.keys(snapshot.guides).filter(slug=>guideOffers(snapshot,slug).length);
@@ -11,7 +12,7 @@ export async function verifyPublished(snapshot,{fetchImpl=fetch,delayImpl=ms=>ne
     try{
       const response=await fetchImpl(endpoint,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Cache-Control':'no-cache'}});
       const status=await response.json();
-      if(response.ok&&status.ready===true&&status.counts?.uniqueProducts===count&&Date.parse(status.fetchedAt)>=Date.parse(snapshot.fetchedAt)){
+      if(response.ok&&matchingCatalogEndpoint(status)&&status.ready===true&&status.counts?.uniqueProducts===count&&Date.parse(status.fetchedAt)>=Date.parse(snapshot.fetchedAt)){
         let publicData;
         const pages=[];
         for(let i=0;i<expected.length;i+=5)pages.push(...await Promise.all(expected.slice(i,i+5).map(async ([path,marker])=>{
@@ -41,7 +42,7 @@ export async function verifyPublished(snapshot,{fetchImpl=fetch,delayImpl=ms=>ne
         })));
         if(pages.every(Boolean))return expected.length;
         console.warn(JSON.stringify({readbackMissing:expected.filter((_,i)=>!pages[i]).map(([path])=>path)}));
-      }else console.warn(JSON.stringify({readbackReady:status.ready===true,countMatches:status.counts?.uniqueProducts===count,fresh:Date.parse(status.fetchedAt)>=Date.parse(snapshot.fetchedAt)}));
+      }else console.warn(JSON.stringify({readbackReady:status.ready===true,revisionMatches:matchingCatalogEndpoint(status),countMatches:status.counts?.uniqueProducts===count,fresh:Date.parse(status.fetchedAt)>=Date.parse(snapshot.fetchedAt)}));
     }catch{console.warn('Catalog readback request failed');}
     if(attempt+1<attempts)await delayImpl(10000);
   }

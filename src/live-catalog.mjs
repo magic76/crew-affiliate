@@ -1,6 +1,6 @@
 import {catalogCounts} from './catalog-search.mjs';
 import {indexable,canonicalPath} from './seo.mjs';
-import {validateCatalog,CATALOG_MAX_AGE_MS,CATALOG_MAX_BYTES} from './catalog-model.mjs';
+import {validateCatalog,CATALOG_MAX_AGE_MS,CATALOG_MAX_BYTES,CATALOG_RULES_REVISION} from './catalog-model.mjs';
 import {render} from './render.mjs';
 export const KEY='catalog-v1';
 export const HOST='hicrewapps.com';
@@ -94,13 +94,14 @@ export async function catalogApi(request,env,{verify=checkIdentity}={}){
   if(new URL(request.url).hostname!==HOST)return json({enabled:false},404);
   if(request.method==='GET'){
     const current=await readCatalog(env);
-    return json({protocol:5,enabled:enabled(env),ready:!!current,...(current?{fetchedAt:current.fetchedAt,deals:current.deals.length,categories:current.categories.length,counts:catalogCounts(current),guideMatches:Object.fromEntries(Object.entries(current.guides).map(([k,v])=>[k,v.length]))}:{})});
+    return json({protocol:5,rulesRevision:CATALOG_RULES_REVISION,enabled:enabled(env),ready:!!current,...(current?{fetchedAt:current.fetchedAt,deals:current.deals.length,categories:current.categories.length,counts:catalogCounts(current),guideMatches:Object.fromEntries(Object.entries(current.guides).map(([k,v])=>[k,v.length]))}:{})});
   }
   if(request.method!=='POST')return json({error:'method'},405);
   if(!enabled(env))return json({error:'disabled'},503);
   const auth=request.headers.get('Authorization')||'';
   const check=auth.startsWith('Bearer ')?await verify(auth.slice(7)):'format';
   if(check!==true&&check!=='ok')return json({error:'unauthorized',check:['format','claims','time','jwks','key','signature'].includes(check)?check:'invalid'},401);
+  if(request.headers.get('X-Catalog-Rules-Revision')!==CATALOG_RULES_REVISION)return json({error:'catalog rules revision mismatch'},409);
   let snapshot;
   try{
     if(!request.headers.get('Content-Type')?.startsWith('application/json'))throw Error('Content type');

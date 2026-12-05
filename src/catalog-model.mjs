@@ -50,6 +50,12 @@ export const GUIDE_QUERIES=Object.freeze({
   "down-duvet":{keyword:"羽絨被",match:/^(?!.*(?:被套|枕頭|羽絨枕|羽絨衣|羽絨外套|睡袋|清潔劑|收納袋|替換))(?=.*(?:羽絨被|羽毛被|down duvet))/i},
   "luggage":{keyword:"行李箱",match:/^(?!.*(?:保護套|收納袋|行李牌|束帶|替換|零件|配件|輪子單售|秤重器|行李秤))(?=.*(?:行李箱|旅行箱|登機箱|suitcase))/i}
 });
+// Cheap deterministic compatibility fingerprint, not an authentication credential.
+// A rule/keyword change must not be published through an older deployment.
+const ruleConfig=JSON.stringify([TARGET_UNIQUE_PRODUCTS,MAX_EXPANDED_PRODUCTS,SHOPPING_KEYWORDS,Object.entries(GUIDE_QUERIES).map(([slug,g])=>[slug,g.keyword,g.alternate??'',g.match.source,g.match.flags])]);
+let revisionHash=2166136261;
+for(let i=0;i<ruleConfig.length;i++)revisionHash=Math.imul(revisionHash^ruleConfig.charCodeAt(i),16777619)>>>0;
+export const CATALOG_RULES_REVISION='rules-v1-'+revisionHash.toString(16).padStart(8,'0');
 const id=v=>(typeof v==='string'||Number.isSafeInteger(v))&&/^[1-9]\d{0,15}$/.test(String(v))?String(v):null;
 const name=v=>typeof v==='string'&&v.trim().length>0&&v.length<=200?v.trim():null;
 function safeUrl(value,kind){

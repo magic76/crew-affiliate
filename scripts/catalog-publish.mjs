@@ -1,8 +1,8 @@
 import {catalogCounts} from '../src/catalog-search.mjs';
 import {checkIdentity} from '../src/live-catalog.mjs';
-import {verifyPublished} from '../src/catalog-readback.mjs';
+import {verifyPublished,matchingCatalogEndpoint} from '../src/catalog-readback.mjs';
 import {syncCatalog,validateCatalog} from '../src/catalog.mjs';
-import {CATALOG_MAX_BYTES} from '../src/catalog-model.mjs';
+import {CATALOG_MAX_BYTES,CATALOG_RULES_REVISION} from '../src/catalog-model.mjs';
 const endpoint='https://hicrewapps.com/api/catalog';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitForEndpoint(){
@@ -13,8 +13,10 @@ async function waitForEndpoint(){
       const res=await fetch(endpoint,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Cache-Control':'no-cache'}});
       if(res.ok&&res.headers.get('Content-Type')?.includes('application/json')){
         const status=await res.json();
-        if(status.enabled===true&&status.protocol===5)return true;
-        if(status.enabled===false){disabled=true;if(process.env.GITHUB_EVENT_NAME!=='push')return false;}
+        if(matchingCatalogEndpoint(status)){
+          if(status.enabled===true)return true;
+          if(status.enabled===false){disabled=true;if(process.env.GITHUB_EVENT_NAME!=='push')return false;}
+        }
       }
     }catch{}
     if(i+1<attempts)await delay(15000);
@@ -59,7 +61,7 @@ try{
   console.log(JSON.stringify({localOidcVerification:authCheck}));
   if(authCheck!=='ok')throw Error('Local identity validation failed');
   stage='upload';
-  const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:payload,redirect:'error',signal:AbortSignal.timeout(20000)});
+  const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json','X-Catalog-Rules-Revision':CATALOG_RULES_REVISION},body:payload,redirect:'error',signal:AbortSignal.timeout(20000)});
   httpStatus=res.status;
   if(!res.ok){
     const failure=await res.json().catch(()=>({}));
