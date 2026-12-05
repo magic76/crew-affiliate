@@ -1,6 +1,6 @@
 import {catalogCounts} from './catalog-search.mjs';
 import {indexable,canonicalPath} from './seo.mjs';
-import {validateCatalog,CATALOG_MAX_AGE_MS} from './catalog-model.mjs';
+import {validateCatalog,CATALOG_MAX_AGE_MS,CATALOG_MAX_BYTES} from './catalog-model.mjs';
 import {render} from './render.mjs';
 export const KEY='catalog-v1';
 export const HOST='hicrewapps.com';
@@ -8,7 +8,7 @@ export const AUDIENCE='https://hicrewapps.com/api/catalog';
 const ISSUER='https://token.actions.githubusercontent.com';
 const WORKFLOW='magic76/crew-affiliate/.github/workflows/catalog-publish.yml@refs/heads/main';
 const REPO_ID='1472854687';
-const MAX_BYTES=2*1024*1024;
+const MAX_BYTES=CATALOG_MAX_BYTES;
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 const enabled=env=>env.CATALOG_PUBLISH_ENABLED==='1'&&!!env.CATALOG_KV;
 const bytes=s=>{

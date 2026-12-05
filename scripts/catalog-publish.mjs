@@ -2,6 +2,7 @@ import {catalogCounts} from '../src/catalog-search.mjs';
 import {checkIdentity} from '../src/live-catalog.mjs';
 import {verifyPublished} from '../src/catalog-readback.mjs';
 import {syncCatalog,validateCatalog} from '../src/catalog.mjs';
+import {CATALOG_MAX_BYTES} from '../src/catalog-model.mjs';
 const endpoint='https://hicrewapps.com/api/catalog';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitForEndpoint(){
@@ -36,8 +37,20 @@ try{
   if(!await waitForEndpoint()){console.log('Catalog publishing disabled or endpoint not available. No provider request made.');process.exit(0);}
   stage='provider-sync';
   const synced=await syncCatalog({accessKey:process.env.COUPANG_ACCESS_KEY,secretKey:process.env.COUPANG_SECRET_KEY});
-  console.log(JSON.stringify({imageDiagnostics:synced.imageDiagnostics}));
+  console.log(JSON.stringify({imageDiagnostics:synced.imageDiagnostics,expansion:synced.expansion,guideDiagnostics:synced.guideDiagnostics}));
   const snapshot=validateCatalog(synced);
+  // Never raise the server-side upload cap. Prefer base/guide rows over optional expansion.
+  const emptyExpansion={...snapshot,expanded:[]};
+  let bytes=Buffer.byteLength(JSON.stringify(emptyExpansion));
+  if(bytes>CATALOG_MAX_BYTES)throw Error("Base catalog exceeds upload cap");
+  let keep=0;
+  for(const row of snapshot.expanded){
+    const next=bytes+Buffer.byteLength(JSON.stringify(row))+(keep?1:0);
+    if(next>CATALOG_MAX_BYTES)break;
+    bytes=next;keep++;
+  }
+  if(keep<snapshot.expanded.length){console.log(JSON.stringify({byteCapApplied:true,removed:snapshot.expanded.length-keep}));snapshot.expanded=snapshot.expanded.slice(0,keep);}
+  const payload=JSON.stringify(snapshot);
   stage='github-identity';
   const jwt=await token();
   const claims=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString('utf8'));
@@ -46,7 +59,7 @@ try{
   console.log(JSON.stringify({localOidcVerification:authCheck}));
   if(authCheck!=='ok')throw Error('Local identity validation failed');
   stage='upload';
-  const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify(snapshot),redirect:'error',signal:AbortSignal.timeout(20000)});
+  const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:payload,redirect:'error',signal:AbortSignal.timeout(20000)});
   httpStatus=res.status;
   if(!res.ok){
     const failure=await res.json().catch(()=>({}));

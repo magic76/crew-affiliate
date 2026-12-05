@@ -1,6 +1,6 @@
 import {sign,PRODUCT_PATHS} from '../scripts/coupang-smoke.mjs';
 const ORIGIN='https://api-gateway.tw.coupang.com';
-import {GUIDE_QUERIES,products,categories,normalizeProduct,isCdnProductImage,SHOPPING_KEYWORDS,MAX_EXPANDED_PRODUCTS} from './catalog-model.mjs';
+import {GUIDE_QUERIES,products,categories,normalizeProduct,isCdnProductImage,SHOPPING_KEYWORDS,MAX_EXPANDED_PRODUCTS,TARGET_UNIQUE_PRODUCTS} from './catalog-model.mjs';
 export {GUIDE_QUERIES,products,categories,normalizeProduct,normalizeCategory,validateCatalog} from './catalog-model.mjs';
 export async function fetchRows({path,query='',accessKey,secretKey,fetchImpl=fetch}){
   const auth=sign({accessKey,secretKey,path,query,method:'GET'});
@@ -12,7 +12,16 @@ export async function fetchRows({path,query='',accessKey,secretKey,fetchImpl=fet
   if(!Array.isArray(rows))throw new Error('Unknown catalog response shape');
   return rows;
 }
-export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new Date(),expand=true,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
+// Keep the original collection timestamp and reserve time for the 5-minute upload guard.
+export const EXPANSION_BUDGET_MS=225000;
+export function rotatedKeywords(now){
+  // Rotate every 90 minutes; no persistent cursor and no per-visitor provider calls.
+  const offset=(Math.floor(now.getTime()/5400000)*17)%SHOPPING_KEYWORDS.length;
+  return [...SHOPPING_KEYWORDS.slice(offset),...SHOPPING_KEYWORDS.slice(0,offset)];
+}
+export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new Date(),expand=true,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),clock=Date.now}){
+  const started=clock();
+  const withinBudget=()=>clock()-started<EXPANSION_BUDGET_MS;
   const mainImages=new Map();
   const imageKey=p=>JSON.stringify([p.productId,p.productName]);
   const imageDiagnostics={searchRows:0,searchCdnMain:0,searchSignedMain:0,searchLifestyleProvided:0,searchLifestyleCdn:0,mainImageReplacements:0,lifestyleRows:0};
@@ -51,8 +60,23 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
   const entries=Object.entries(GUIDE_QUERIES);
   const guides=Object.fromEntries(entries.map(([slug,g],i)=>[slug,products(rawGuides[i]).filter(p=>g.match.test(p.productName))]));
   const guideDiagnostics=Object.fromEntries(entries.map(([slug],i)=>[slug,{returned:rawGuides[i].length,usable:products(rawGuides[i]).length,matched:guides[slug].length}]));
-  let fallback=null;
-  if(entries.some(([slug])=>guides[slug].length===0)){
+  let fallback=null,limited=false;
+  // Use a small set of reviewed alternate queries only for weak guides.
+  // All rows must still pass the guide matcher and normal product validation.
+  if(expand)for(const [slug,g] of entries){
+    if(limited||!withinBudget())break;
+    if(!g.alternate||guides[slug].length>=5)continue;
+    await delay(2000);
+    try{
+      const rows=await request(PRODUCT_PATHS.search,'keyword='+encodeURIComponent(g.alternate)+'&limit=10');
+      guides[slug]=products([...guides[slug],...products(rows).filter(p=>g.match.test(p.productName))],8);
+      guideDiagnostics[slug].matched=guides[slug].length;
+    }catch(error){
+      if([429,401,403].includes(error.httpStatus))limited=true;
+      // A rejected limit=10 must not make the existing primary search fail.
+    }
+  }
+  if(!limited&&(!expand||withinBudget())&&entries.some(([slug])=>guides[slug].length===0)){
     // One bounded fallback using the previously verified broad search keyword.
     try{
       if(expand)await delay(2000);
@@ -60,16 +84,17 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
       const usable=products(rows);
       fallback={returned:rows.length,usable:usable.length};
       for(const [slug,g] of entries){if(!guides[slug].length)guides[slug]=usable.filter(p=>g.match.test(p.productName));}
-    }catch{fallback={unavailable:true};}
+    }catch(error){fallback={unavailable:true};if([429,401,403].includes(error.httpStatus))limited=true;}
   }
   const pool=[...deals,...categoryResults.flatMap(c=>c.products),...Object.values(guides).flat()];
   const seen=new Set(pool.map(p=>p.productId)),expanded=[];
-  const diagnostic={keywordRequests:0,bestCategoryRequests:0,keywordLimit:10,returned:0,added:0,failed:0,rateLimited:false};
-  const add=rows=>{diagnostic.returned+=rows.length;for(const p of products(rows,30)){if(!seen.has(p.productId)&&expanded.length<MAX_EXPANDED_PRODUCTS){seen.add(p.productId);expanded.push(p);}}};
+  const diagnostic={keywordRequests:0,bestCategoryRequests:0,keywordLimit:10,returned:0,added:0,failed:0,rateLimited:limited,budgetExhausted:false,target:TARGET_UNIQUE_PRODUCTS};
+  const add=rows=>{diagnostic.returned+=rows.length;for(const p of products(rows,30)){if(!seen.has(p.productId)&&expanded.length<MAX_EXPANDED_PRODUCTS&&seen.size<TARGET_UNIQUE_PRODUCTS){seen.add(p.productId);expanded.push(p);}}};
+  const canExpand=()=>!diagnostic.rateLimited&&seen.size<TARGET_UNIQUE_PRODUCTS&&expanded.length<MAX_EXPANDED_PRODUCTS&&withinBudget();
   if(expand){
     // Probe the existing search parameter with a modest limit=10. Fall back only on explicit parameter/API rejection, never on rate limit or auth errors.
-    for(const [i,keyword] of SHOPPING_KEYWORDS.entries()){
-      if(diagnostic.rateLimited||seen.size>=600)break;
+    for(const [i,keyword] of rotatedKeywords(now).entries()){
+      if(!canExpand())break;
       await delay(2000);
       try{
         diagnostic.keywordRequests++;
@@ -81,13 +106,14 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
       }
     }
     // Documented bestcategories endpoint; no undocumented query parameters. Only needed if keyword expansion misses target.
-    if(!diagnostic.rateLimited&&seen.size<501)for(const c of cats){
+    if(seen.size<TARGET_UNIQUE_PRODUCTS)for(const c of cats){
+      if(!canExpand())break;
       await delay(2000);
       try{diagnostic.bestCategoryRequests++;add(await request(PRODUCT_PATHS.hotcategories.replace('/hotcategories','/bestcategories')+'/'+c.categoryId));}
       catch(error){diagnostic.failed++;if([429,401,403].includes(error.httpStatus)){diagnostic.rateLimited=true;break;}}
-      if(seen.size>=600)break;
     }
   }
+  diagnostic.budgetExhausted=expand&&!withinBudget();
   diagnostic.added=expanded.length;
   // Reuse only the official main image for the exact same product ID and name.
   // Do this once during publishing, not on each visitor request.

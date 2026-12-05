@@ -1,9 +1,11 @@
-export const SHOPPING_KEYWORDS=Object.freeze(["足浴機","恆溫泡腳機","按摩泡腳桶","折疊足浴機","發熱衣","保暖內衣","羊毛保暖內衣","羽絨外套","羽絨衣","化纖保暖外套","加濕器","超音波加濕器","蒸發式加濕器","電熱毯","單人電熱毯","雙人電熱毯","電暖器","陶瓷電暖器","葉片式電暖器","鹵素電暖器","65W GaN 充電器","100W 充電器","45W PPS 充電器","20W USB C 充電器","100W USB C 充電線","240W USB C 充電線","行動電源 10000mAh","行動電源 20000mAh","USB C 集線器","HDMI 傳輸線","無線滑鼠","無線鍵盤","筆電支架","手機支架","旅行轉接頭","延長線","抽取式衛生紙 箱購","捲筒衛生紙","廚房紙巾","濕紙巾","嬰兒尿布 L","嬰兒尿布 M","嬰兒拉拉褲","濃縮洗衣精","洗衣膠囊","洗衣精 補充包","洗碗精","洗碗機 清潔錠","垃圾袋","保鮮袋","保鮮盒","洗碗海綿","除濕盒","衣架","收納箱","牙刷","牙膏","電動牙刷 替換刷頭","保溫瓶","濾水壺 濾芯"]);
+export const SHOPPING_KEYWORDS=Object.freeze(["足浴機","恆溫泡腳機","按摩泡腳桶","折疊足浴機","發熱衣","保暖內衣","羊毛保暖內衣","羽絨外套","羽絨衣","化纖保暖外套","加濕器","超音波加濕器","蒸發式加濕器","電熱毯","單人電熱毯","雙人電熱毯","電暖器","陶瓷電暖器","葉片式電暖器","鹵素電暖器","65W GaN 充電器","100W 充電器","45W PPS 充電器","20W USB C 充電器","100W USB C 充電線","240W USB C 充電線","行動電源 10000mAh","行動電源 20000mAh","USB C 集線器","HDMI 傳輸線","無線滑鼠","無線鍵盤","筆電支架","手機支架","旅行轉接頭","延長線","抽取式衛生紙 箱購","捲筒衛生紙","廚房紙巾","濕紙巾","嬰兒尿布 L","嬰兒尿布 M","嬰兒拉拉褲","濃縮洗衣精","洗衣膠囊","洗衣精 補充包","洗碗精","洗碗機 清潔錠","垃圾袋","保鮮袋","保鮮盒","洗碗海綿","除濕盒","衣架","收納箱","牙刷","牙膏","電動牙刷 替換刷頭","保溫瓶","濾水壺 濾芯","除濕機","空氣清淨機","空氣清淨機 濾網","氣炸鍋","掃地機器人","無線吸塵器","電子鍋","快煮壺","暖暖包","羽絨被","行李箱","登機箱","萬用轉接頭","旅行充電器","多孔充電器","USB-C 充電線","無線充電座","餐具洗潔精","暖風機","保暖襪","冬季毛毯","電動牙刷","掃除用品","拖把","洗衣籃","便當盒","不沾鍋","浴室防滑墊","旅行收納袋","筆電包","電腦螢幕","藍牙耳機","電腦椅","桌燈"]);
 export const MAX_EXPANDED_PRODUCTS=850;
+export const TARGET_UNIQUE_PRODUCTS=1000;
+export const CATALOG_MAX_BYTES=2*1024*1024;
 export const GUIDE_QUERIES=Object.freeze({
-  'usb-c-phone-charger':{keyword:'USB-C 充電器',match:/充電器|充電頭|charger/i},
-  'usb-c-cable-60w-100w':{keyword:'USB-C 充電線',match:/充電線|傳輸線|線材|cable/i},
-  'travel-multiport-charger':{keyword:'多孔 充電器',match:/(?=.*(?:充電器|充電頭|charger))(?=.*(?:多孔|雙孔|三孔|四孔|[2345]\s*(?:孔|port)|[234]C[123]?A?))/i}
+  'usb-c-phone-charger':{keyword:'USB-C 充電器',alternate:'20W 充電器',match:/充電器|充電頭|charger/i},
+  'usb-c-cable-60w-100w':{keyword:'USB-C 充電線',alternate:'Type C 充電線',match:/充電線|傳輸線|線材|cable/i},
+  'travel-multiport-charger':{keyword:'多孔 充電器',alternate:'65W GaN 充電器',match:/(?=.*(?:充電器|充電頭|charger))(?=.*(?:多孔|雙孔|三孔|四孔|[2345]\s*(?:孔|port)|[234]C[123]?A?))/i}
   ,'tissue-unit-price':{keyword:'抽取式衛生紙',match:/衛生紙/i},
   'diaper-unit-price':{keyword:'嬰兒尿布',match:/^(?!.*(?:成人|寵物|看護|尿布墊|尿布台|尿布袋))(?=.*(?:尿布|紙尿褲|拉拉褲))/i},
   'galaxy-pps-charger':{keyword:'45W PPS 充電器',match:/(?=.*45\s*w)(?=.*(?:充電器|充電頭|charger))/i},
@@ -13,12 +15,12 @@ export const GUIDE_QUERIES=Object.freeze({
   'detergent-unit-price':{keyword:'洗衣精',match:/^(?!.*(?:空瓶|洗衣精瓶|洗衣精收納))(?=.*洗衣精)/i},
   "charger-safety":{keyword:"充電器",match:/充電器|充電頭|charger/i},
   "extension-cord":{keyword:"延長線",match:/延長線|電源線組/i},
-  "travel-plug-adapter":{keyword:"旅行轉接頭",match:/旅行轉接|萬用轉接|轉接插頭|國際轉接/i},
+  "travel-plug-adapter":{keyword:"旅行轉接頭",alternate:"萬用轉接頭",match:/旅行轉接|萬用轉接|轉接插頭|國際轉接|(?:萬國|全球|旅用|旅行|國際|萬用).*(?:插頭|插座|轉接)/i},
   "hdmi-cable-4k":{keyword:"HDMI 傳輸線",match:/HDMI.*(?:線|cable)|(?:線|cable).*HDMI/i},
   "wireless-mouse":{keyword:"無線滑鼠",match:/(?:無線|藍牙).*(?:滑鼠|mouse)|(?:滑鼠|mouse).*(?:無線|藍牙)/i},
   "wireless-keyboard":{keyword:"無線鍵盤",match:/(?:無線|藍牙).*(?:鍵盤|keyboard)|(?:鍵盤|keyboard).*(?:無線|藍牙)/i},
   "laptop-stand":{keyword:"筆電支架",match:/筆電支架|筆記型電腦支架|laptop stand/i},
-  "wireless-charger":{keyword:"無線充電器",match:/無線充電器|無線充電座|wireless charger/i},
+  "wireless-charger":{keyword:"無線充電器",alternate:"無線充電座",match:/無線充電器|無線充電座|wireless charger/i},
   "food-container":{keyword:"保鮮盒",match:/保鮮盒|便當盒|食品容器/i},
   "storage-box-size":{keyword:"收納箱",match:/收納箱|收納盒|整理箱/i},
   "vacuum-bottle":{keyword:"保溫瓶",match:/保溫瓶|保溫杯|保溫壺/i},
@@ -28,7 +30,7 @@ export const GUIDE_QUERIES=Object.freeze({
   "clothes-hanger":{keyword:"衣架",match:/衣架|衣褲架/i},
   "garbage-bag-size":{keyword:"垃圾袋",match:/垃圾袋|清潔袋/i},
   "wet-wipes-unit-price":{keyword:"濕紙巾",match:/濕紙巾|濕巾/i},
-  "dish-liquid-unit-price":{keyword:"洗碗精",match:/洗碗精|餐具洗潔/i},
+  "dish-liquid-unit-price":{keyword:"洗碗精",alternate:"餐具洗潔精",match:/洗碗精|餐具洗潔/i},
   "dishwasher-tablets":{keyword:"洗碗錠",match:/洗碗錠|洗碗塊|洗碗機.*(?:清潔錠|洗劑|洗滌錠)/i},
   "laundry-capsule":{keyword:"洗衣膠囊",match:/洗衣膠囊|洗衣球|洗衣凝珠/i},
   'electric-heater':{keyword:'電暖器',match:/^(?!.*(?:遙控器|替換燈管|零件|防塵罩|電熱毯))(?=.*(?:電暖器|暖風機|暖爐|電熱器))/i},

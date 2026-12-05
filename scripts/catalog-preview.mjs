@@ -1,7 +1,8 @@
 import {catalogCounts} from '../src/catalog-search.mjs';
 import {writeFile,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {syncCatalog,validateCatalog,normalizeProduct,GUIDE_QUERIES} from '../src/catalog.mjs';
+import {syncCatalog,validateCatalog,normalizeProduct,GUIDE_QUERIES,rotatedKeywords,EXPANSION_BUDGET_MS} from '../src/catalog.mjs';
+import {SHOPPING_KEYWORDS,TARGET_UNIQUE_PRODUCTS} from '../src/catalog-model.mjs';
 import {render} from '../src/render.mjs';
 
 const fixture={productId:123,productName:'USB-C 充電器 cable',productImage:'https://t2c.coupangcdn.com/image/test.png',productUrl:'https://link.tw.coupang.com/re/test',productPrice:199,categoryName:'充電配件',isRocket:true};
@@ -38,6 +39,48 @@ if(process.argv.includes('--self-test')){
   assert.equal(snapshot.deals.length,1);
   assert.equal(snapshot.categories[0].products.length,1);
   assert.equal(snapshot.guides['usb-c-phone-charger'].length,1);
+  const when=new Date('2026-12-05T00:00:00Z');
+  const later=new Date(when.getTime()+5400000);
+  assert.deepEqual([...rotatedKeywords(when)].sort(),[...SHOPPING_KEYWORDS].sort());
+  assert.notEqual(rotatedKeywords(when)[0],rotatedKeywords(later)[0]);
+  assert(rotatedKeywords(when).includes('除濕機'));
+  let nextId=1000;
+  const searchCalls=[];
+  const provider=async url=>{
+    const u=new URL(url);
+    if(u.pathname.endsWith('/hotcategories'))return {ok:true,status:200,json:async()=>({rCode:'0',data:[{categoryId:1,categoryName:'充電配件'}]})};
+    if(u.pathname.endsWith('/search'))searchCalls.push(u.searchParams.get('keyword'));
+    const n=Number(u.searchParams.get('limit')||30);
+    const keyword=u.searchParams.get('keyword')||'充電器';
+    const productName=keyword==='旅行轉接頭'?'不相容的手機殼':keyword;
+    const rows=Array.from({length:n},(_,i)=>({...fixture,productId:++nextId,productName:keyword==='萬用轉接頭'&&i===0?'不相容的手機殼':productName}));
+    return {ok:true,status:200,json:async()=>({rCode:'0',data:u.pathname.endsWith('/search')?{productData:rows}:rows})};
+  };
+  const grown=await syncCatalog({accessKey:'test',secretKey:'secret',now:when,clock:()=>0,delay:async()=>{},fetchImpl:provider});
+  const grownValid=validateCatalog(grown,when);
+  assert.equal(catalogCounts(grownValid).uniqueProducts,TARGET_UNIQUE_PRODUCTS);
+  assert(grown.expansion.keywordRequests>0);
+  assert(searchCalls.includes('萬用轉接頭'));
+  assert(grown.guides['travel-plug-adapter'].length>=5);
+  assert(grown.guides['travel-plug-adapter'].every(p=>GUIDE_QUERIES['travel-plug-adapter'].match.test(p.productName)));
+  assert(grown.expanded.every(p=>Number(p.productId)>0));
+  let fakeTime=0;
+  const bounded=await syncCatalog({accessKey:'test',secretKey:'secret',now:when,clock:()=>fakeTime,delay:async()=>{fakeTime+=EXPANSION_BUDGET_MS;},fetchImpl:provider});
+  assert.equal(bounded.expansion.keywordRequests,0);
+  assert.equal(bounded.expansion.bestCategoryRequests,0);
+  assert.equal(bounded.expansion.budgetExhausted,true);
+  let rateLimitSeen=false,requestsAfterLimit=0;
+  const limited=await syncCatalog({accessKey:'test',secretKey:'secret',now:when,clock:()=>0,delay:async()=>{},fetchImpl:async url=>{
+    if(rateLimitSeen)requestsAfterLimit++;
+    const u=new URL(url);
+    if(u.pathname.endsWith('/search')&&u.searchParams.get('limit')==='10'){
+      rateLimitSeen=true;return {ok:false,status:429};
+    }
+    return provider(url);
+  }});
+  assert(rateLimitSeen);
+  assert.equal(limited.expansion.rateLimited,true);
+  assert.equal(requestsAfterLimit,0);
   const signed='https://ads-partners.tw.coupang.com/image1/example?signature=original';
   const lifestyle='https://img1.coupangcdn.com/image/lifestyle.png';
   const main='https://img2.coupangcdn.com/image/main.png';
