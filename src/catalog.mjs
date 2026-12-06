@@ -41,10 +41,26 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
     return rows;
   };
   const [rawDeals,rawCategories]=await Promise.all([request(PRODUCT_PATHS.goldbox),request(PRODUCT_PATHS.hotcategories)]);
+  // Reuse current-run results only; no price or availability survives the snapshot.
+  const searches=new Map();
+  let searchLimit=expand?10:5,reusedQueries=0;
+  const search=async(keyword,limit=searchLimit)=>{
+    const cached=searches.get(keyword);
+    if(cached&&cached.limit>=limit){reusedQueries++;return cached.rows;}
+    if(expand)await delay(2000);
+    const rows=await request(PRODUCT_PATHS.search,'keyword='+encodeURIComponent(keyword)+'&limit='+limit);
+    searches.set(keyword,{limit,rows});
+    return rows;
+  };
   const rawGuides=[];
   for(const g of Object.values(GUIDE_QUERIES)){
-    if(expand)await delay(2000);
-    rawGuides.push(await request(PRODUCT_PATHS.search,'keyword='+encodeURIComponent(g.keyword)+'&limit=5'));
+    try{rawGuides.push(await search(g.keyword));}
+    catch(error){
+      // Explicit parameter rejection is the only reason to retry at limit=5.
+      if(searchLimit!==10||!(error.httpStatus===400||error.apiRejected))throw error;
+      searchLimit=5;
+      rawGuides.push(await search(g.keyword));
+    }
   }
   const deals=products(rawDeals),cats=categories(rawCategories);
   if(!deals.length||!cats.length)throw new Error('No usable deals or categories; refuse replacement');
@@ -58,7 +74,7 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
     categoryResults.push(...batch);
   }
   const entries=Object.entries(GUIDE_QUERIES);
-  const guides=Object.fromEntries(entries.map(([slug,g],i)=>[slug,products(rawGuides[i]).filter(p=>g.match.test(p.productName))]));
+  const guides=Object.fromEntries(entries.map(([slug,g],i)=>[slug,products(products(rawGuides[i]).filter(p=>g.match.test(p.productName)),8)]));
   const guideDiagnostics=Object.fromEntries(entries.map(([slug],i)=>[slug,{returned:rawGuides[i].length,usable:products(rawGuides[i]).length,matched:guides[slug].length}]));
   let fallback=null,limited=false;
   // Use a small set of reviewed alternate queries only for weak guides.
@@ -66,9 +82,8 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
   if(expand)for(const [slug,g] of entries){
     if(limited||!withinBudget())break;
     if(!g.alternate||guides[slug].length>=5)continue;
-    await delay(2000);
     try{
-      const rows=await request(PRODUCT_PATHS.search,'keyword='+encodeURIComponent(g.alternate)+'&limit=10');
+      const rows=await search(g.alternate);
       guides[slug]=products([...guides[slug],...products(rows).filter(p=>g.match.test(p.productName))],8);
       guideDiagnostics[slug].matched=guides[slug].length;
     }catch(error){
@@ -79,8 +94,7 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
   if(!limited&&(!expand||withinBudget())&&entries.some(([slug])=>guides[slug].length===0)){
     // One bounded fallback using the previously verified broad search keyword.
     try{
-      if(expand)await delay(2000);
-      const rows=await request(PRODUCT_PATHS.search,'keyword=USB-C&limit=5');
+      const rows=await search('USB-C',5);
       const usable=products(rows);
       fallback={returned:rows.length,usable:usable.length};
       for(const [slug,g] of entries){if(!guides[slug].length)guides[slug]=usable.filter(p=>g.match.test(p.productName));}
@@ -88,21 +102,36 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
   }
   const pool=[...deals,...categoryResults.flatMap(c=>c.products),...Object.values(guides).flat()];
   const seen=new Set(pool.map(p=>p.productId)),expanded=[];
-  const diagnostic={keywordRequests:0,bestCategoryRequests:0,keywordLimit:10,returned:0,added:0,failed:0,rateLimited:limited,budgetExhausted:false,target:TARGET_UNIQUE_PRODUCTS};
-  const add=rows=>{diagnostic.returned+=rows.length;for(const p of products(rows,30)){if(!seen.has(p.productId)&&expanded.length<MAX_EXPANDED_PRODUCTS&&seen.size<TARGET_UNIQUE_PRODUCTS){seen.add(p.productId);expanded.push(p);}}};
+  const diagnostic={keywordRequests:0,bestCategoryRequests:0,keywordLimit:searchLimit,returned:0,added:0,reusedGuideProducts:0,reusedQueries:0,skippedKeywords:0,keywordYields:[],failed:0,rateLimited:limited,budgetExhausted:false,target:TARGET_UNIQUE_PRODUCTS};
+  const add=rows=>{const before=expanded.length;diagnostic.returned+=rows.length;for(const p of products(rows,30)){if(!seen.has(p.productId)&&expanded.length<MAX_EXPANDED_PRODUCTS&&seen.size<TARGET_UNIQUE_PRODUCTS){seen.add(p.productId);expanded.push(p);}}return expanded.length-before;};
   const canExpand=()=>!diagnostic.rateLimited&&seen.size<TARGET_UNIQUE_PRODUCTS&&expanded.length<MAX_EXPANDED_PRODUCTS&&withinBudget();
   if(expand){
-    // Probe the existing search parameter with a modest limit=10. Fall back only on explicit parameter/API rejection, never on rate limit or auth errors.
-    for(const [i,keyword] of rotatedKeywords(now).entries()){
-      if(!canExpand())break;
-      await delay(2000);
+    // Retain valid search rows that did not match their particular guide, for general search.
+    for(const {rows} of searches.values())diagnostic.reusedGuideProducts+=add(rows);
+    const pending=rotatedKeywords(now).filter(keyword=>{
+      if(searches.get(keyword)?.limit>=searchLimit){diagnostic.skippedKeywords++;return false;}
+      return true;
+    });
+    // Prefer less-covered product families, retaining rotation as a tie-breaker.
+    const families=keyword=>entries.filter(([,g])=>g.match.test(keyword)).map(([,g])=>g.match);
+    const keywordRules=new Map(pending.map(keyword=>[keyword,families(keyword)]));
+    const coverage=keyword=>{
+      const rules=keywordRules.get(keyword);
+      const term=keyword.toLowerCase();
+      return [...pool,...expanded].filter(p=>rules.length?rules.some(rule=>rule.test(p.productName)):p.productName.toLowerCase().includes(term)).length;
+    };
+    while(pending.length&&canExpand()){
+      let best=0,minimum=coverage(pending[0]);
+      for(let i=1;i<pending.length;i++){const count=coverage(pending[i]);if(count<minimum){best=i;minimum=count;}}
+      const [keyword]=pending.splice(best,1);
       try{
         diagnostic.keywordRequests++;
-        add(await request(PRODUCT_PATHS.search,'keyword='+encodeURIComponent(keyword)+'&limit='+diagnostic.keywordLimit));
+        const rows=await search(keyword,diagnostic.keywordLimit);
+        diagnostic.keywordYields.push({keyword,returned:rows.length,added:add(rows)});
       }catch(error){
         diagnostic.failed++;
         if(error.httpStatus===429||error.httpStatus===401||error.httpStatus===403){diagnostic.rateLimited=true;break;}
-        if(i===0&&(error.httpStatus===400||error.apiRejected))diagnostic.keywordLimit=5;
+        if(diagnostic.keywordLimit===10&&(error.httpStatus===400||error.apiRejected))diagnostic.keywordLimit=5;
       }
     }
     // Documented bestcategories endpoint; no undocumented query parameters. Only needed if keyword expansion misses target.
@@ -114,7 +143,13 @@ export async function syncCatalog({accessKey,secretKey,fetchImpl=fetch,now=new D
     }
   }
   diagnostic.budgetExhausted=expand&&!withinBudget();
+  diagnostic.reusedQueries=reusedQueries;
   diagnostic.added=expanded.length;
+  // Supplement weak guides with strictly matching current products; keep guide cards bounded.
+  if(expand)for(const [slug,g] of entries){
+    guides[slug]=products([...guides[slug],...pool.filter(p=>g.match.test(p.productName)),...expanded.filter(p=>g.match.test(p.productName))],8);
+    guideDiagnostics[slug].matched=guides[slug].length;
+  }
   // Reuse only the official main image for the exact same product ID and name.
   // Do this once during publishing, not on each visitor request.
   const preferMain=p=>{

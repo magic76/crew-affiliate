@@ -60,6 +60,11 @@ if(process.argv.includes('--self-test')){
   const grownValid=validateCatalog(grown,when);
   assert.equal(catalogCounts(grownValid).uniqueProducts,TARGET_UNIQUE_PRODUCTS);
   assert(grown.expansion.keywordRequests>0);
+  assert(grown.expansion.skippedKeywords>0);
+  assert(grown.expansion.reusedGuideProducts>0);
+  assert.equal(new Set(searchCalls).size,searchCalls.length,'successful keyword queries are not repeated');
+  assert.equal(grown.expansion.keywordYields.length,grown.expansion.keywordRequests);
+  assert(grown.expanded.some(p=>p.productName==='不相容的手機殼'),'valid nonmatching guide rows reused in general search');
   assert(searchCalls.includes('萬用轉接頭'));
   assert(grown.guides['travel-plug-adapter'].length>=5);
   assert(grown.guides['travel-plug-adapter'].every(p=>GUIDE_QUERIES['travel-plug-adapter'].match.test(p.productName)));
@@ -73,7 +78,7 @@ if(process.argv.includes('--self-test')){
   const limited=await syncCatalog({accessKey:'test',secretKey:'secret',now:when,clock:()=>0,delay:async()=>{},fetchImpl:async url=>{
     if(rateLimitSeen)requestsAfterLimit++;
     const u=new URL(url);
-    if(u.pathname.endsWith('/search')&&u.searchParams.get('limit')==='10'){
+    if(u.pathname.endsWith('/search')&&u.searchParams.get('keyword')==='萬用轉接頭'){
       rateLimitSeen=true;return {ok:false,status:429};
     }
     return provider(url);
