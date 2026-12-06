@@ -55,7 +55,7 @@ export const GUIDE_QUERIES=Object.freeze({
 const ruleConfig=JSON.stringify([TARGET_UNIQUE_PRODUCTS,MAX_EXPANDED_PRODUCTS,SHOPPING_KEYWORDS,Object.entries(GUIDE_QUERIES).map(([slug,g])=>[slug,g.keyword,g.alternate??'',g.match.source,g.match.flags])]);
 let revisionHash=2166136261;
 for(let i=0;i<ruleConfig.length;i++)revisionHash=Math.imul(revisionHash^ruleConfig.charCodeAt(i),16777619)>>>0;
-export const CATALOG_RULES_REVISION='rules-v1-'+revisionHash.toString(16).padStart(8,'0');
+export const CATALOG_RULES_REVISION='rules-v2-'+revisionHash.toString(16).padStart(8,'0');
 const id=v=>(typeof v==='string'||Number.isSafeInteger(v))&&/^[1-9]\d{0,15}$/.test(String(v))?String(v):null;
 const name=v=>typeof v==='string'&&v.trim().length>0&&v.length<=200?v.trim():null;
 function safeUrl(value,kind){
