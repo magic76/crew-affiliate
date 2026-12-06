@@ -1,4 +1,5 @@
 import {catalogCounts} from '../src/catalog-search.mjs';
+import {auditCatalogImages} from './catalog-image-audit.mjs';
 import {checkIdentity} from '../src/live-catalog.mjs';
 import {verifyPublished,matchingCatalogEndpoint} from '../src/catalog-readback.mjs';
 import {syncCatalog,validateCatalog} from '../src/catalog.mjs';
@@ -73,4 +74,7 @@ try{
   stage='public-readback';
   const verifiedPages=await verifyPublished(snapshot);
   console.log(JSON.stringify({published:true,verifiedPages,counts:catalogCounts(snapshot),deals:snapshot.deals.length,categories:snapshot.categories.length,guideMatches:Object.fromEntries(Object.entries(snapshot.guides).map(([k,v])=>[k,v.length]))}));
+  // A diagnostic failure must not misrepresent an already verified publication.
+  try{console.log(JSON.stringify({imageHealth:await auditCatalogImages(snapshot)}));}
+  catch{console.warn(JSON.stringify({imageHealth:{status:'unavailable',reason:'browser-audit-failed'}}));}
 }catch{console.error(JSON.stringify({published:false,stage,httpStatus,authCheck}));process.exitCode=1;}
