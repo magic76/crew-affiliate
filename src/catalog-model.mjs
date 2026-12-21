@@ -49,7 +49,7 @@ export const GUIDE_QUERIES=Object.freeze({
   "hand-warmer":{keyword:"暖暖包",match:/^(?!.*(?:充電式|電暖|暖手寶|暖暖包收納袋|暖暖包套|暖暖包袋|空袋|零件))(?=.*(?:暖暖包|暖暖貼|暖貼))/i},
   "down-duvet":{keyword:"羽絨被",match:/^(?!.*(?:被套|枕頭|羽絨枕|羽絨衣|羽絨外套|睡袋|清潔劑|收納袋|替換))(?=.*(?:羽絨被|羽毛被|down duvet))/i},
   "luggage":{keyword:"行李箱",match:/^(?!.*(?:保護套|收納袋|行李牌|束帶|替換|零件|配件|輪子單售|秤重器|行李秤))(?=.*(?:行李箱|旅行箱|登機箱|suitcase))/i}
-  ,'household-paper-recommendations':{keyword:'家庭紙品',alternate:'衛生紙',match:/衛生紙|廚房紙巾|廚房用紙|濕紙巾|濕巾/i},
+  ,'household-paper-recommendations':{keyword:'衛生紙推薦',alternate:'衛生紙',match:/^(?!.*(?:衛生紙架|衛生紙盒|衛生紙套|衛生紙收納|濕紙巾|濕巾|廚房紙巾|廚房用紙))(?=.*衛生紙)/i},
   'bulk-buying-household-goods':{keyword:'衛生紙 箱購',alternate:'日用品 箱購',match:/衛生紙|廚房紙巾|廚房用紙|濕紙巾|濕巾/i}
 });
 // Cheap deterministic compatibility fingerprint, not an authentication credential.
