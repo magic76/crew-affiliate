@@ -213,14 +213,18 @@
       "angle": "計算含運總價、保存空間與使用速度，不把大包裝等同便宜。",
       "evidence": [
         {
-          "url": "https://bjcashflow.com/stock-up-price/",
-          "type": "existing-search-result"
+          "url": "https://www.bsmi.gov.tw/wSite/EpaperView.jsp?ctRootId=56&no=19",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://pg-lex.my.salesforce-sites.com/CarehubStandalone/articles/zh_TW/FAQ/%E6%88%91%E8%A9%B2%E5%A6%82%E4%BD%95%E7%82%BA%E5%AF%B6%E5%AF%B6%E9%81%B8%E6%93%87%E9%81%A9%E5%90%88%E7%9A%84Pampers-%E5%B9%AB%E5%AF%B6%E9%81%A9%E7%94%A2%E5%93%81%E5%B0%BA%E5%AF%B8-%E5%8F%B0%E7%81%A3TW",
+          "type": "manufacturer-or-authority"
         }
       ],
-      "status": "candidate",
+      "status": "published",
       "searchVolume": null,
       "competition": null,
-      "researchedOn": "2026-11-27"
+      "researchedOn": "2026-12-22"
     },
     {
       "id": "power-bank-capacity",
@@ -923,6 +927,28 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-12-05"
+    },
+    {
+      "id": "household-paper-recommendations",
+      "keyword": "家庭紙品 推薦 選購",
+      "cluster": "家庭用品",
+      "intent": 3,
+      "fit": 3,
+      "angle": "按日常用途整理衛生紙、廚房紙巾與濕紙巾的採購順序，再核對尺寸、數量、收納與含運單位成本。",
+      "evidence": [
+        {
+          "url": "https://www.bsmi.gov.tw/wSite/EpaperView.jsp?ctRootId=56&no=19",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.yfycpg.com/zh-TW/products/1",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-22"
     }
   ]
 }
