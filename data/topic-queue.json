@@ -148,11 +148,11 @@
     },
     {
       "id": "wet-wipes-unit-price",
-      "keyword": "濕紙巾 每抽 價格 計算",
+      "keyword": "濕紙巾推薦 用途 價格",
       "cluster": "家庭用品",
       "intent": 3,
       "fit": 2,
-      "angle": "同尺寸、片數與用途；不推測成分或醫療效果。",
+      "angle": "沿用單位價格頁，依產品包裝用途、抽數、單張尺寸、封口和保存說明比較，不宣稱未驗證的成分或安全效果。",
       "evidence": [
         {
           "url": "https://www.nukevent.com.tw/products/household-cleaning-wipes-80",
@@ -166,15 +166,15 @@
       "status": "published",
       "searchVolume": null,
       "competition": null,
-      "researchedOn": "2026-11-27"
+      "researchedOn": "2026-12-22"
     },
     {
       "id": "kitchen-paper-unit-price",
-      "keyword": "廚房紙巾 每張價格 比較",
+      "keyword": "廚房紙巾推薦 尺寸 比較",
       "cluster": "家庭用品",
       "intent": 3,
       "fit": 2,
-      "angle": "同張數或面積比較，核對捲數、每捲張數與尺寸。",
+      "angle": "沿用單位價格頁，比較捲筒與抽取式包裝、單張尺寸、總張數及含運成本，不以價格推定吸水或強度。",
       "evidence": [
         {
           "url": "https://most.tw/posts/blog/household-essentials-guide-2026/",
@@ -184,7 +184,7 @@
       "status": "published",
       "searchVolume": null,
       "competition": null,
-      "researchedOn": "2026-11-27"
+      "researchedOn": "2026-12-22"
     },
     {
       "id": "dish-liquid-unit-price",
@@ -930,11 +930,11 @@
     },
     {
       "id": "household-paper-recommendations",
-      "keyword": "家庭紙品 推薦 選購",
+      "keyword": "衛生紙推薦 選購",
       "cluster": "家庭用品",
       "intent": 3,
       "fit": 3,
-      "angle": "按日常用途整理衛生紙、廚房紙巾與濕紙巾的採購順序，再核對尺寸、數量、收納與含運單位成本。",
+      "angle": "依家庭情境核對抽取式、捲筒與平版衛生紙的數量、尺寸及層數，再比較相同規格含運成本。",
       "evidence": [
         {
           "url": "https://www.bsmi.gov.tw/wSite/EpaperView.jsp?ctRootId=56&no=19",
