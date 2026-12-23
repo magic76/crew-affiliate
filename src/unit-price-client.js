@@ -1,10 +1,12 @@
+// unit-price-client.js 修復草稿（未套用）
+// 與原檔差異只有 calc() 內 quantity 的 min/step 同步調整一行，見 unit-price-fix.patch。
 import {unitPrice,MODES} from './unit-price-model.js';
 const form=document.querySelector('#unit-price');
 const fmt=n=>new Intl.NumberFormat('zh-TW',{maximumFractionDigits:4}).format(n);
 function calc(){
  const [label,unit,scale]=MODES[form.elements.mode.value];
  document.querySelectorAll('[data-unit]').forEach(x=>x.textContent=unit);
- for(const id of ['A','B'])form.elements[id+'quantity'].step=scale===1?'1':'0.01';
+ for(const id of ['A','B']){const q=form.elements[id+'quantity'];q.min=scale===1?'1':'0.01';q.step=scale===1?'1':'0.01';}
  const status=document.querySelector('#unit-result');
  const ids=['A','B'];const values=ids.map(id=>unitPrice(...['price','shipping','packs','quantity'].map(key=>form.elements[id+key].valueAsNumber),scale));
  if(!form.checkValidity()||values.some(x=>!x)){ids.forEach(id=>document.querySelector('#unit-'+id).textContent='');status.textContent='請輸入有效的非負金額及正數數量。';return;}

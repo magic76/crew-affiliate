@@ -949,6 +949,344 @@
       "searchVolume": null,
       "competition": null,
       "researchedOn": "2026-12-22"
+    },
+    {
+      "id": "electrostatic-duster-mop",
+      "keyword": "除塵紙拖把 選購",
+      "cluster": "年前大掃除",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依地板材質、拖把頭尺寸與乾濕紙用途選除塵紙，算每張耗材成本。",
+      "evidence": [
+        {
+          "url": "https://web.kao.com/hk/magiclean/products/mcl_sheet_1/",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://topic.moenv.gov.tw/chemiknowledgemap/cp-710-12758-7c7e9-5.html",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "bathroom-limescale-cleaner",
+      "keyword": "浴室水垢清潔劑 選購",
+      "cluster": "年前大掃除",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依水垢/皂垢、酸鹼性與浴室材質相容選清潔劑，強調不可混用與通風。",
+      "evidence": [
+        {
+          "url": "https://www.kao.com/tw/products/magiclean/mcl_bath_instant_00/",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://topic.moenv.gov.tw/chemiknowledgemap/cp-710-12758-7c7e9-5.html",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "kitchen-degreaser",
+      "keyword": "廚房油污清潔劑 選購",
+      "cluster": "年前大掃除",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依油污位置、表面材質與泡沫/噴霧型態選廚房清潔劑。",
+      "evidence": [
+        {
+          "url": "https://www.3m.com.tw/3M/zh_TW/p/d/v101143958/",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://enews.moenv.gov.tw/moenv-news/zh-tw/News/1936",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "washing-machine-cleaner",
+      "keyword": "洗衣槽清潔劑 選購",
+      "cluster": "年前大掃除",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依直立/滾筒、粉末/液體與槽洗淨行程選洗衣槽清潔劑。",
+      "evidence": [
+        {
+          "url": "https://pmst.panasonic.com.tw/PSMIOUT/DL/DLFiles/1405/0_H_17606.pdf",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://topic.moenv.gov.tw/chemiknowledgemap/cp-710-12758-7c7e9-5.html",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "toilet-cleaning-tablets",
+      "keyword": "馬桶清潔錠 選購",
+      "cluster": "年前大掃除",
+      "intent": 2,
+      "fit": 3,
+      "angle": "依馬桶型式、水箱投放方式與更換時機選馬桶清潔錠。",
+      "evidence": [
+        {
+          "url": "https://www.books.com.tw/products/N013541002?loc=P_0017_095",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://topic.moenv.gov.tw/chemiknowledgemap/cp-710-12758-7c7e9-5.html",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "sanitary-pad-unit-price",
+      "keyword": "衛生棉 每片價格 比較",
+      "cluster": "日用品比價",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依日用/夜用尺寸與吸收量標示，用每片成本比較同規格包裝。",
+      "evidence": [
+        {
+          "url": "https://hualien.bsmi.gov.tw/wSite/public/Attachment/f1614051426554.pdf",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.kao.com/tw/products/laurier/",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "shampoo-unit-price",
+      "keyword": "洗髮精 每100毫升 價格",
+      "cluster": "日用品比價",
+      "intent": 3,
+      "fit": 3,
+      "angle": "以每100毫升與補充包成本比較洗髮精，不宣稱療效。",
+      "evidence": [
+        {
+          "url": "https://www.fda.gov.tw/TC/siteListContent.aspx?sid=13694&id=51632",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f637608154367822493",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "body-wash-unit-price",
+      "keyword": "沐浴乳 每100毫升 價格",
+      "cluster": "日用品比價",
+      "intent": 3,
+      "fit": 3,
+      "angle": "以每100毫升、補充包與壓頭用量比較沐浴乳成本。",
+      "evidence": [
+        {
+          "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1504&tid=4703&r=658108467",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f637608154367822493",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "toothpaste-unit-price",
+      "keyword": "牙膏 每100公克 含氟",
+      "cluster": "日用品比價",
+      "intent": 3,
+      "fit": 3,
+      "angle": "以每100公克比較牙膏，核對含氟標示與兒童用量官方建議。",
+      "evidence": [
+        {
+          "url": "https://www.fda.gov.tw/TC/siteListContent.aspx?id=51175",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://mammy.hpa.gov.tw/Articles/2/1872",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "cling-film-foil",
+      "keyword": "保鮮膜 鋁箔紙 每公尺價格",
+      "cluster": "日用品比價",
+      "intent": 2,
+      "fit": 3,
+      "angle": "以寬度乘長度算每公尺成本，核對耐熱與微波標示。",
+      "evidence": [
+        {
+          "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694211238991167&type=4",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.fda.gov.tw/TC/newsContent.aspx?id=25383",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "face-mask",
+      "keyword": "口罩 醫用 一般 怎麼選",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依醫用/一般標示、許可證字號與尺寸貼合選口罩，不做防疫保證。",
+      "evidence": [
+        {
+          "url": "https://www.fda.gov.tw/tc/newsContent.aspx?cid=4&id=t623178",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://faq.fda.gov.tw/QADetail.aspx?id=jijaGIwgxN8snNSxrb3fMA%3d%3d",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.cdc.gov.tw/Bulletin/Detail/E2D7MukuYqlx_oDdyam6hg?typeid=9",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "warm-socks",
+      "keyword": "保暖襪 怎麼選",
+      "cluster": "冬季保暖",
+      "intent": 2,
+      "fit": 3,
+      "angle": "依材質、厚度、尺寸與鞋內空間選保暖襪。",
+      "evidence": [
+        {
+          "url": "https://www.rei.com/learn/expert-advice/socks.html",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://law.moea.gov.tw/LawContent.aspx?id=GL000482",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "winter-gloves",
+      "keyword": "保暖手套 怎麼選",
+      "cluster": "冬季保暖",
+      "intent": 2,
+      "fit": 3,
+      "angle": "依材質、防風防水標示、觸控與尺寸量測選保暖手套。",
+      "evidence": [
+        {
+          "url": "https://www.rei.com/learn/expert-advice/snow-gloves-and-mittens--how-to-choose.html",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://law.moea.gov.tw/LawContent.aspx?id=GL000482",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "scarf",
+      "keyword": "圍巾 怎麼選",
+      "cluster": "冬季保暖",
+      "intent": 2,
+      "fit": 3,
+      "angle": "依材質、長寬、圍法與洗滌保養選圍巾。",
+      "evidence": [
+        {
+          "url": "https://www.moj.gov.tw/2204/2473/2492/11449/post",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://law.moea.gov.tw/LawContent.aspx?id=GL000482",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://faq-us.uniqlo.com/articles/en_US/Knowledge/Knit-Care-Guide",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
+    },
+    {
+      "id": "hand-sanitizer-wipes",
+      "keyword": "乾洗手 酒精濕巾 怎麼選",
+      "cluster": "冬季保暖",
+      "intent": 3,
+      "fit": 3,
+      "angle": "依酒精濃度標示、張數成本與易燃安全選乾洗手/酒精濕巾。",
+      "evidence": [
+        {
+          "url": "https://www.cdc.gov.tw/Bulletin/Detail/KjouqcZh-LcAF2o0RJSG0g?typeid=9",
+          "type": "manufacturer-or-authority"
+        },
+        {
+          "url": "https://www.fda.gov/consumers/consumer-updates/safely-using-hand-sanitizer",
+          "type": "manufacturer-or-authority"
+        }
+      ],
+      "status": "published",
+      "searchVolume": null,
+      "competition": null,
+      "researchedOn": "2026-12-24"
     }
   ]
 }
