@@ -49,6 +49,7 @@ for(const path of ['/','/guides/usb-c-phone-charger/','/search/','/compare/','/d
 for(const path of ['/categories/','/categories/index.html','/categories/index'])assert(staticRoutes.exclude.includes(path));
 assert(!files['sitemap.xml'].includes('/categories/'));
 for(const path of ['/api/catalog','/api/catalog-data','/api/metrics','/admin','/categories/*'])assert(staticRoutes.include.includes(path));
+assert(clientModules.includes('related-guides.mjs'));
 for(const module of clientModules)assert.equal(await readFile('public/assets/'+module,'utf8'),await readFile('src/'+module,'utf8'));
 const routes=JSON.parse(await readFile('public/_routes.json','utf8'));assert.deepEqual(routes,staticRoutes);
 const now=Date.parse(snapshot.fetchedAt);
