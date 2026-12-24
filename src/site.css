@@ -490,15 +490,20 @@ input::placeholder{color:#57626f;opacity:1} /* 白底 6.21:1 */
 }
 
 /* invalid：只在使用者互動後（:user-invalid）或 JS 標記 aria-invalid 時顯示，
-   避免頁面一載入就滿版紅框；不只靠顏色——加粗邊框 + 淺紅底 + 錯誤訊息文字 */
+   避免頁面一載入就滿版紅框；不只靠顏色——紅邊框 + 淺紅底 + 錯誤訊息文字。
+   .unit-grid 前綴提高特異性，避免後段 .unit-grid input 的白底與
+   .unit-grid input:focus 的藍色光暈覆寫 invalid 背景/陰影（cascade 順序在後）。
+   鍵盤焦點仍由 :focus-visible 的藍色 outline（--focus）標示，與紅邊框區分。 */
 input:user-invalid,select:user-invalid,
-input[aria-invalid="true"],select[aria-invalid="true"]{
+input[aria-invalid="true"],select[aria-invalid="true"],
+.unit-grid input[aria-invalid="true"]{
   border-color:var(--danger)!important;
   background:var(--danger-soft);
   box-shadow:0 0 0 3px rgba(179,38,30,.14);
 }
 input:user-invalid:focus,select:user-invalid:focus,
-input[aria-invalid="true"]:focus,select[aria-invalid="true"]:focus{
+input[aria-invalid="true"]:focus,select[aria-invalid="true"]:focus,
+.unit-grid input[aria-invalid="true"]:focus{
   border-color:var(--danger)!important;
   box-shadow:0 0 0 3px rgba(179,38,30,.22);
 }

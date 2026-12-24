@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {webcrypto} from 'node:crypto';
 import {authorize,catalogApi,catalogPage,KEY,AUDIENCE} from '../src/live-catalog.mjs';
 import {validateCatalog,CATALOG_MAX_AGE_MS,CATALOG_RULES_REVISION} from '../src/catalog-model.mjs';
+import {APPROVED_GUIDES} from '../src/seo.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const guides=JSON.parse(await readFile('data/guides.json','utf8')),products=JSON.parse(await readFile('data/products.json','utf8'));
 const fixture={productId:123,productName:'USB-C 充電器',productImage:'https://ads-partners.tw.coupang.com/example.png',productUrl:'https://coupa.ng/test',productPrice:199,categoryName:'電子配件'};
@@ -62,11 +63,17 @@ data.set(KEY,saved);
 console.log('Live catalog auth, storage and HTML route checks passed');
 
 const seo={...env,SEO_INDEX_ENABLED:'1'};
-const urls=['/','/unit-price/','/tools/','/tools/dehumidifier/','/tools/air-conditioner/','/tools/tv-size/','/tools/electricity-cost/','/tools/ownership-cost/','/tools/filter-cost/','/tools/storage-capacity/','/tools/diaper-budget/','/tools/charging-power/','/about/',...guides.map(g=>'/guides/'+g.slug+'/')];
+const urls=['/','/unit-price/','/tools/','/tools/dehumidifier/','/tools/air-conditioner/','/tools/tv-size/','/tools/electricity-cost/','/tools/ownership-cost/','/tools/filter-cost/','/tools/storage-capacity/','/tools/diaper-budget/','/tools/charging-power/','/about/',...APPROVED_GUIDES.map(slug=>'/guides/'+slug+'/')];
 for(const path of urls){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),seo,next,guides,products);
  assert.equal(res.status,200);assert.equal(res.headers.get('X-Robots-Tag'),'index, follow');
  const html=await res.text();assert(html.includes('content="index,follow"'));assert(html.includes('rel="canonical" href="https://hicrewapps.com'+path+'"'));
+}
+const pending=guides.filter(g=>!APPROVED_GUIDES.includes(g.slug));
+for(const g of pending){
+ const res=await catalogPage(new Request('https://hicrewapps.com/guides/'+g.slug+'/'),seo,next,guides,products);
+ assert.equal(res.status,200);assert.equal(res.headers.get('X-Robots-Tag'),'noindex, follow');
+ assert((await res.text()).includes('content="noindex,follow"'));
 }
 for(const path of ['/search/?q=USB-C','/deals/']){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),seo,next,guides,products);
@@ -76,6 +83,7 @@ const alias=await catalogPage(new Request('https://hicrewapps.com/guides/usb-c-p
 assert.equal(alias.status,301);assert.equal(alias.headers.get('Location'),'https://hicrewapps.com/guides/usb-c-phone-charger/?utm_source=test');
 const map=await catalogPage(new Request('https://hicrewapps.com/sitemap.xml'),seo,next,guides,products);
 assert.equal(map.status,200);const xml=await map.text();assert.equal((xml.match(/<loc>/g)||[]).length,urls.length);for(const path of urls)assert(xml.includes('<loc>https://hicrewapps.com'+path+'</loc>'));
+for(const g of pending)assert(!xml.includes('/guides/'+g.slug+'/'));
 assert(!xml.includes('/search/'));assert(!xml.includes('/deals/'));assert(!xml.includes('/categories/'));
 const robots=await catalogPage(new Request('https://hicrewapps.com/robots.txt'),seo,next,guides,products);assert((await robots.text()).includes('Sitemap: https://hicrewapps.com/sitemap.xml'));
 assert.equal((await catalogPage(new Request('https://hicrewapps.com/sitemap.xml'),env,next,guides,products)).status,404);

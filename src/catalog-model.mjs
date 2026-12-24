@@ -11,7 +11,7 @@ export const GUIDE_QUERIES=Object.freeze({
   'galaxy-pps-charger':{keyword:'45W PPS 充電器',match:/(?=.*45\s*w)(?=.*(?:充電器|充電頭|charger))/i},
   'power-bank-capacity':{keyword:'行動電源',match:/行動電源|power bank/i},
   'usb-c-hub-hdmi':{keyword:'USB C 集線器',match:/集線器|擴充基座|hub|多功能轉接/i},
-  'kitchen-paper-unit-price':{keyword:'廚房紙巾',match:/廚房紙巾|廚房用紙/i},
+  'kitchen-paper-unit-price':{keyword:'廚房紙巾',alternate:'廚房吸油紙',match:/^(?!.*(?:烘焙紙|氣炸鍋|墊紙|矽膠|臉|吸油面紙))(?=.*(?:廚房紙巾|廚房用紙|廚房吸油紙|吸油紙巾|廚房擦手紙))/i},
   'detergent-unit-price':{keyword:'洗衣精',match:/^(?!.*(?:空瓶|洗衣精瓶|洗衣精收納))(?=.*洗衣精)/i},
   "charger-safety":{keyword:"充電器",match:/充電器|充電頭|charger/i},
   "extension-cord":{keyword:"延長線",match:/延長線|電源線組/i},
@@ -25,7 +25,7 @@ export const GUIDE_QUERIES=Object.freeze({
   "storage-box-size":{keyword:"收納箱",match:/收納箱|收納盒|整理箱/i},
   "vacuum-bottle":{keyword:"保溫瓶",match:/保溫瓶|保溫杯|保溫壺/i},
   "water-filter-cartridge":{keyword:"濾水壺 濾芯",match:/濾芯|濾水壺/i},
-  "moisture-absorber":{keyword:"除濕盒",match:/除濕盒|除濕桶|除濕袋|除濕補充/i},
+  "moisture-absorber":{keyword:"除濕盒",alternate:"除濕劑",match:/^(?!.*(?:除濕機|食品|藥品|電子|相機))(?=.*(?:除濕盒|除濕桶|除濕袋|除濕包|除濕劑|除濕補充|防潮盒|衣櫃除濕))/i},
   "toothbrush-refill":{keyword:"電動牙刷 替換刷頭",match:/刷頭|替換刷|替換頭/i},
   "clothes-hanger":{keyword:"衣架",match:/衣架|衣褲架/i},
   "garbage-bag-size":{keyword:"垃圾袋",match:/垃圾袋|清潔袋/i},
@@ -47,13 +47,13 @@ export const GUIDE_QUERIES=Object.freeze({
   "rice-cooker":{keyword:"電子鍋",match:/^(?!.*(?:內鍋單售|替換|專用內鍋|零件|配件|電源線單售|蒸盤單售|米杯單售))(?=.*(?:電子鍋|電飯鍋|rice cooker))/i},
   "electric-kettle":{keyword:"快煮壺",match:/^(?!.*(?:替換|零件|配件|底座單售|壺蓋單售|電源線單售|水垢清潔劑))(?=.*(?:快煮壺|電熱水壺|電水壺|electric kettle))/i},
   "hand-warmer":{keyword:"暖暖包",match:/^(?!.*(?:充電式|電暖|暖手寶|暖暖包收納袋|暖暖包套|暖暖包袋|空袋|零件))(?=.*(?:暖暖包|暖暖貼|暖貼))/i},
-  "down-duvet":{keyword:"羽絨被",match:/^(?!.*(?:被套|枕頭|羽絨枕|羽絨衣|羽絨外套|睡袋|清潔劑|收納袋|替換))(?=.*(?:羽絨被|羽毛被|down duvet))/i},
+  "down-duvet":{keyword:"羽絨被",alternate:"鵝絨被",match:/^(?!.*(?:被套|枕套|床包|枕頭|羽絨枕|羽絨衣|羽絨外套|睡袋|清潔劑|收納袋|替換))(?=.*(?:(?:羽絨|羽毛|鵝絨|鴨絨)(?:冬)?被|down duvet))/i},
   "luggage":{keyword:"行李箱",match:/^(?!.*(?:保護套|收納袋|行李牌|束帶|替換|零件|配件|輪子單售|秤重器|行李秤))(?=.*(?:行李箱|旅行箱|登機箱|suitcase))/i}
   ,'household-paper-recommendations':{keyword:'衛生紙推薦',alternate:'衛生紙',match:/^(?!.*(?:衛生紙架|衛生紙盒|衛生紙套|衛生紙收納|濕紙巾|濕巾|廚房紙巾|廚房用紙))(?=.*衛生紙)/i},
   'bulk-buying-household-goods':{keyword:'衛生紙 箱購',alternate:'日用品 箱購',match:/衛生紙|廚房紙巾|廚房用紙|濕紙巾|濕巾/i},
 'electrostatic-duster-mop':{keyword:'除塵紙拖把',alternate:'靜電除塵紙',match:/^(?!.*(?:濕拖巾|拖把水桶|拖把桿單售|替換桿))(?=.*(?:除塵紙|靜電紙|除塵拖把|靜電拖把))/i},
 'bathroom-limescale-cleaner':{keyword:'浴室水垢清潔劑',alternate:'水垢清潔劑',match:/^(?!.*(?:除濕|水垢濾芯|濾水))(?=.*(?:水垢|皂垢|浴室清潔|浴廁清潔))/i},
-'kitchen-degreaser':{keyword:'廚房油污清潔劑',alternate:'廚房清潔劑',match:/^(?!.*(?:洗碗精|餐具洗潔|洗碗機))(?=.*(?:油污|廚房清潔|抽油煙機清潔|瓦斯爐清潔))/i},
+'kitchen-degreaser':{keyword:'廚房油污清潔劑',alternate:'重油污清潔劑',match:/^(?!.*(?:洗碗精|餐具洗潔|洗碗機|卸妝|衣物|洗衣|工業|汽車|引擎|機車))(?=.*(?:油污|廚房(?:清潔|去油|除油)|抽油煙機清潔|瓦斯爐清潔|爐台清潔|爐具清潔|流理台清潔|油漬清潔|(?:去油|除油)(?:清潔|劑|噴霧)))/i},
 'washing-machine-cleaner':{keyword:'洗衣槽清潔劑',alternate:'洗衣機清潔劑',match:/^(?!.*(?:洗衣精|洗衣膠囊|柔軟精))(?=.*(?:洗衣槽|洗衣機槽|槽洗淨|洗衣機清潔))/i},
 'toilet-cleaning-tablets':{keyword:'馬桶清潔錠',alternate:'馬桶清潔劑',match:/^(?!.*(?:馬桶刷|馬桶座|免治|通馬桶|疏通))(?=.*(?:馬桶清潔|潔廁|馬桶錠|藍泡泡))/i},
 'sanitary-pad-unit-price':{keyword:'衛生棉',alternate:'衛生棉 夜用',match:/^(?!.*(?:衛生棉條|護墊|產褥|看護|收納))(?=.*衛生棉)/i},
@@ -65,7 +65,7 @@ export const GUIDE_QUERIES=Object.freeze({
 'warm-socks':{keyword:'保暖襪',alternate:'暖襪',match:/^(?!.*(?:襪子收納|除臭噴霧))(?=.*(?:保暖襪|暖襪|刷毛襪|羊毛襪|發熱襪))/i},
 'winter-gloves':{keyword:'保暖手套',alternate:'防寒手套',match:/^(?!.*(?:工作手套|乳膠手套|拋棄式手套|洗碗手套|手套夾))(?=.*(?:保暖手套|防寒手套|觸控手套|刷毛手套))/i},
 'scarf':{keyword:'圍巾',alternate:'保暖圍巾',match:/^(?!.*(?:圍巾收納|絲巾扣))(?=.*(?:圍巾|圍脖|脖圍))/i},
-'hand-sanitizer-wipes':{keyword:'乾洗手',alternate:'酒精濕巾',match:/^(?!.*(?:濕紙巾|嬰兒濕巾|卸妝))(?=.*(?:乾洗手|酒精濕巾|酒精棉片|手部消毒))/i}
+'hand-sanitizer-wipes':{keyword:'乾洗手',alternate:'酒精濕巾',match:/^(?!.*(?:嬰兒.*(?:濕巾|濕紙巾)|卸妝|寵物|私密|地板|馬桶|家具|油污|奶瓶))(?=.*(?:乾洗手|酒精濕巾|酒精濕紙巾|酒精棉片|消毒濕巾|消毒濕紙巾|抗菌濕巾|抗菌濕紙巾|手部消毒|消毒凝膠|免水洗手))/i}
 });
 // Cheap deterministic compatibility fingerprint, not an authentication credential.
 // A rule/keyword change must not be published through an older deployment.
