@@ -79,6 +79,12 @@ for(const path of ['/search/?q=USB-C','/deals/']){
  const res=await catalogPage(new Request('https://hicrewapps.com'+path),seo,next,guides,products);
  assert.equal(res.status,200);assert.equal(res.headers.get('X-Robots-Tag'),'noindex, follow');assert((await res.text()).includes('content="noindex,follow"'));
 }
+for(const path of ['/','/guides/']){
+ const res=await catalogPage(new Request('https://hicrewapps.com'+path),seo,next,guides,products);
+ assert.equal(res.status,200);const html=await res.text();
+ for(const g of pending)assert(!html.includes('guides/'+g.slug+'/'),'Pending guide listed on '+path+': '+g.slug);
+ for(const slug of APPROVED_GUIDES)assert(html.includes('guides/'+slug+'/'),'Approved guide missing on '+path+': '+slug);
+}
 const alias=await catalogPage(new Request('https://hicrewapps.com/guides/usb-c-phone-charger/index.html?utm_source=test'),seo,next,guides,products);
 assert.equal(alias.status,301);assert.equal(alias.headers.get('Location'),'https://hicrewapps.com/guides/usb-c-phone-charger/?utm_source=test');
 const map=await catalogPage(new Request('https://hicrewapps.com/sitemap.xml'),seo,next,guides,products);
