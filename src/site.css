@@ -833,6 +833,11 @@ footer a:hover{color:#fff}
    詳見 ui-a-notes.md「需要 HTML 改動的項目」。 */
 .catalog-media{position:relative;overflow:hidden;background:#fff}
 .catalog-media>img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;padding:14px;display:block}
+/* 商品去除原圖上下留白，將省下的高度讓商品主體更醒目；情境圖保留完整構圖。 */
+.catalog-media--product{aspect-ratio:4/3}
+.catalog-media--product>img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;padding:0;transform:scale(1.8)}
+.catalog-media--lifestyle{aspect-ratio:1}
+.catalog-media--lifestyle>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;padding:14px}
 .badge-off{
   position:absolute;right:12px;top:12px;z-index:2;
   padding:5px 10px;border-radius:8px;background:var(--cta);color:#fff;
