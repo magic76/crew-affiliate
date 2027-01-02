@@ -16,10 +16,10 @@ export async function hydrateCatalog(target,{fetchImpl=fetch}={}){
  const home=target==='index.html';
  const homeShortcuts=home?main.querySelector('.shop-shortcuts'):null;
  const originalShortcuts=homeShortcuts?.innerHTML;
- let current=null,timer;
+ let current=null,timer,trending=[];
  function display(catalog){
   if(slots.length){
-   const markup=catalog?catalogMarkup(catalog):null;
+   const markup=catalog?catalogMarkup(catalog,trending):null;
    for(const slot of slots)slot.replaceChildren(fragment(markup?markup.guideCatalog(slot.dataset.liveGuide):''));
    return;
   }
@@ -28,7 +28,7 @@ export async function hydrateCatalog(target,{fetchImpl=fetch}={}){
    for(const id of ['daily-deals','popular-categories'])main.querySelector('#'+id)?.remove();
    if(catalog){
     const anchor=main.querySelector('#affiliate-products')||main.querySelector('#guides');
-    if(anchor)anchor.before(fragment(catalogMarkup(catalog).dealSection()));
+    if(anchor)anchor.before(fragment(catalogMarkup(catalog,trending).dealSection()));
     const shortcuts=fragment(html).querySelector('.shop-shortcuts');
     if(homeShortcuts&&shortcuts)homeShortcuts.replaceChildren(...shortcuts.childNodes);
    }else if(homeShortcuts)homeShortcuts.innerHTML=originalShortcuts;
@@ -50,8 +50,9 @@ export async function hydrateCatalog(target,{fetchImpl=fetch}={}){
  window.addEventListener('pageshow',expire);
  document.addEventListener('visibilitychange',expire);
  try{
-  const response=await fetchImpl('/api/catalog-data',{credentials:'omit',referrerPolicy:'no-referrer'});
+  const [response,trendResponse]=await Promise.all([fetchImpl('/api/catalog-data',{credentials:'omit',referrerPolicy:'no-referrer'}),fetchImpl('/api/trending-products',{credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>null)]);
   if(response.ok)current=freshSnapshot(await response.json());
+  if(trendResponse?.ok){const data=await trendResponse.json();trending=Array.isArray(data.products)?data.products:[];}
  }catch{}
  if(!current){
   if(target==='search/index.html'||target==='categories/index.html')display(null);
