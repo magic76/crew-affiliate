@@ -25,7 +25,7 @@ export async function hydrateCatalog(target,{fetchImpl=fetch}={}){
   }
   const html=pageMarkup(target,catalog,params);
   if(home){
-   for(const id of ['daily-deals','popular-categories'])main.querySelector('#'+id)?.remove();
+   for(const id of ['daily-deals','trending-products','popular-categories'])main.querySelector('#'+id)?.remove();
    if(catalog){
     const anchor=main.querySelector('#affiliate-products')||main.querySelector('#guides');
     if(anchor)anchor.before(fragment(catalogMarkup(catalog,trending).dealSection()));
